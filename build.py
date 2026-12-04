@@ -28,9 +28,12 @@ ROOT = Path(__file__).resolve().parent
 CONTENT_DIR = ROOT / "content"
 SITE_NAME = "Scruple Docs"
 VERSION = "v0.1.0-alpha.1"
+DOCS_URL = "https://docs.scruple.money"
 WEBSITE_URL = "https://scruple.money"
 EXPLORER_URL = "https://explorer.scruple.money"
 GITHUB_URL = "https://github.com/scruple-money"
+OG_IMAGE_URL = f"{DOCS_URL}/assets/og-image.png"
+OG_IMAGE_ALT = "Scruple Documentation — Guides and references for the post-quantum XSL node, CPU miner, HD SQIsign wallet, multisig vaults, and JSON-RPC API."
 ASSET_VERSIONS: dict[str, str] = {}
 
 
@@ -265,12 +268,80 @@ def render_page_nav(slug: str) -> str:
     return '<nav class="page-nav" aria-label="Page navigation">' + "".join(parts) + "</nav>"
 
 
+def page_canonical_url(slug: str) -> str:
+    return f"{DOCS_URL}/" if slug == "index" else f"{DOCS_URL}/{slug}.html"
+
+
+def build_json_ld(slug: str, page: dict, canonical_url: str) -> str:
+    org = {
+        "@type": "Organization",
+        "@id": f"{WEBSITE_URL}/#organization",
+        "name": "Scruple",
+        "url": f"{WEBSITE_URL}/",
+        "logo": f"{DOCS_URL}/assets/icon-512.png",
+        "sameAs": [GITHUB_URL, f"{WEBSITE_URL}/", f"{EXPLORER_URL}/"],
+    }
+    if slug == "index":
+        payload = {
+            "@context": "https://schema.org",
+            "@graph": [
+                org,
+                {
+                    "@type": "WebSite",
+                    "@id": f"{DOCS_URL}/#website",
+                    "url": f"{DOCS_URL}/",
+                    "name": SITE_NAME,
+                    "description": page["description"],
+                    "publisher": {"@id": f"{WEBSITE_URL}/#organization"},
+                },
+            ],
+        }
+    else:
+        payload = {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "TechArticle",
+                    "headline": page["title"],
+                    "name": f'{page["title"]} — {SITE_NAME}',
+                    "description": page["description"],
+                    "url": canonical_url,
+                    "image": OG_IMAGE_URL,
+                    "inLanguage": "en",
+                    "author": {"@type": "Organization", "name": "Scruple", "url": f"{WEBSITE_URL}/"},
+                    "publisher": {
+                        "@type": "Organization",
+                        "name": "Scruple",
+                        "logo": {"@type": "ImageObject", "url": f"{DOCS_URL}/assets/icon-512.png"},
+                    },
+                    "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": f"{DOCS_URL}/"},
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": f"{DOCS_URL}/"},
+                        {"@type": "ListItem", "position": 2, "name": page["title"], "item": canonical_url},
+                    ],
+                },
+            ],
+        }
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
 def layout(slug: str, page: dict) -> str:
     toc_html = render_toc(page["toc"])
     content = page["content"]
     title = page["title"]
     description = page["description"]
     lead = page["lead"]
+    canonical_url = page_canonical_url(slug)
+    og_type = "website" if slug == "index" else "article"
+    full_title = (
+        "Scruple Documentation — Post-Quantum CPU-Mined Currency (XSL / ℈)"
+        if slug == "index"
+        else f"{title} — {SITE_NAME}"
+    )
+    json_ld = build_json_ld(slug, page, canonical_url)
     if slug == "index":
         header_block = ""
     else:
@@ -284,13 +355,35 @@ def layout(slug: str, page: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} · {SITE_NAME}</title>
+<title>{html.escape(full_title)}</title>
 <meta name="description" content="{html.escape(description)}">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Scruple">
 <meta name="theme-color" content="#070b0e">
-<meta property="og:title" content="{html.escape(title)} · {SITE_NAME}">
+<link rel="canonical" href="{html.escape(canonical_url)}">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="{og_type}">
+<meta property="og:url" content="{html.escape(canonical_url)}">
+<meta property="og:title" content="{html.escape(full_title)}">
 <meta property="og:description" content="{html.escape(description)}">
-<meta property="og:type" content="article">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23070b0e'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%233ddc97' font-family='monospace'%3E%E2%84%88%3C/text%3E%3C/svg%3E">
+<meta property="og:image" content="{OG_IMAGE_URL}">
+<meta property="og:image:secure_url" content="{OG_IMAGE_URL}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{html.escape(OG_IMAGE_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(full_title)}">
+<meta name="twitter:description" content="{html.escape(description)}">
+<meta name="twitter:image" content="{OG_IMAGE_URL}">
+<meta name="twitter:image:alt" content="{html.escape(OG_IMAGE_ALT)}">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">{json_ld}</script>
 <script>
 (function () {{
   try {{
@@ -402,6 +495,45 @@ def main() -> None:
         print(f"wrote {out.relative_to(ROOT)}")
     (ROOT / "assets" / "search-index.js").write_text(search_js, encoding="utf-8")
     print(f"wrote assets/search-index.js ({len(index)} entries)")
+
+    robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {DOCS_URL}/sitemap.xml\n"
+    (ROOT / "robots.txt").write_text(robots_txt, encoding="utf-8")
+    print("wrote robots.txt")
+
+    sitemap_urls = []
+    for slug in ORDER:
+        loc = page_canonical_url(slug)
+        priority = "1.0" if slug == "index" else "0.8"
+        sitemap_urls.append(
+            f"  <url>\n    <loc>{html.escape(loc)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>{priority}</priority>\n  </url>"
+        )
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(sitemap_urls)
+        + "\n</urlset>\n"
+    )
+    (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+    print(f"wrote sitemap.xml ({len(ORDER)} urls)")
+
+    manifest = {
+        "name": "Scruple Documentation",
+        "short_name": "Scruple Docs",
+        "description": "Documentation for Scruple (XSL / ℈): node, RandomX miner, HD SQIsign wallet, multisig, and JSON-RPC API.",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#070b0e",
+        "theme_color": "#070b0e",
+        "icons": [
+            {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+        ],
+    }
+    (ROOT / "site.webmanifest").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print("wrote site.webmanifest")
 
 
 if __name__ == "__main__":

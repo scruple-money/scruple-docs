@@ -11,7 +11,7 @@ STAGE="/tmp/scruple-docs-site.tar.gz"
 
 python3 build.py
 
-tar czf "$STAGE" ./*.html assets
+tar czf "$STAGE" ./*.html robots.txt sitemap.xml site.webmanifest favicon.ico assets
 scp -q "$STAGE" "$PVE_HOST:$STAGE"
 
 ssh "$PVE_HOST" "pct push $CTID $STAGE /tmp/site.tar.gz && \
