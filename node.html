@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a Node · Scruple Docs</title>
+<meta name="description" content="Operate a Scruple validating node: network presets, ports, peer discovery, VPS and LAN deployment, pruning, txindex, and RPC cookie security.">
+<meta name="theme-color" content="#070b0e">
+<meta property="og:title" content="Running a Node · Scruple Docs">
+<meta property="og:description" content="Operate a Scruple validating node: network presets, ports, peer discovery, VPS and LAN deployment, pruning, txindex, and RPC cookie security.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23070b0e'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%233ddc97' font-family='monospace'%3E%E2%84%88%3C/text%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("scruple-docs-theme");
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/style.css?v=34dca80b2b">
+<script src="assets/search-index.js?v=c67a7cf996" defer></script>
+<script src="assets/app.js?v=1c634952d4" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="sigil">℈</span>Scruple <small>Docs</small></a>
+  <span class="topbar-spacer"></span>
+  <nav class="topbar-links" aria-label="Scruple sites">
+    <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a>
+    <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Explorer <span aria-hidden="true">↗</span></a>
+  </nav>
+  <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Search documentation…</span><kbd>/</kbd>
+  </button>
+  <span class="version-pill"><span class="dot"></span>v0.1.0-alpha.1</span>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+</header>
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Scruple Docs</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link" href="index.html"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link active" href="node.html" aria-current="page"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link" href="gui.html"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">07</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">08</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">09</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link" href="security.html"><span class="num">10</span><span>Security</span></a></li><li><a class="nav-link" href="faq.html"><span class="num">11</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p><strong>v0.1.0-alpha.1</strong><br>Mainnet candidate · alpha software</p><p>Back up your 24-word phrase before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noreferrer">Website ↗</a><a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Block explorer ↗</a><a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub ↗</a></p></div></aside>
+<div class="layout">
+  <main class="main" id="content">
+    <div class="content-wrap">
+      <article class="article">
+        <p class="page-kicker">Running a Node</p><h1>Running a Node</h1><p class="page-lead">Run a full validating node, connect it to peers, and expose only the services you intend to expose.</p>
+        
+<div class="callout warn">
+  <span class="callout-title">Bind RPC to localhost</span>
+  <p>The JSON-RPC server is plaintext HTTP authenticated by a rotating cookie. Keep <code>--rpc 127.0.0.1:18332</code> (or the testnet equivalent) unless you terminate TLS in front of it. Only expose the P2P port to the public internet.</p>
+</div>
+
+<h2 id="network-presets">Network presets</h2><div class="table-wrap"><table>
+<thead><tr><th>Network</th><th>P2P magic</th><th>Default P2P</th><th>Default RPC</th><th>Coinbase maturity</th><th>Initial target</th><th>DNS seeds</th></tr></thead>
+<tbody>
+<tr><td><code>mainnet</code></td><td><code>XSL1</code></td><td><code>18333</code></td><td><code>18332</code></td><td>24 blocks (~2 h)</td><td><code>0x1e0fffff</code></td><td><code>seed{1,2,3}.scruple.money:18333</code></td></tr>
+<tr><td><code>testnet</code></td><td><code>XSLT</code></td><td><code>28333</code></td><td><code>28332</code></td><td>6 blocks (~30 m)</td><td><code>0x1f0fffff</code></td><td><code>seed{1,2,3}.testnet.scruple.money:28333</code></td></tr>
+<tr><td><code>devnet</code></td><td><code>XSLD</code></td><td><code>18333</code></td><td><code>18332</code></td><td>2 blocks</td><td><code>0x200fffff</code></td><td>none</td></tr>
+</tbody>
+</table></div>
+
+<p>Networks are isolated by genesis seed and P2P magic. A mainnet node will not sync with a testnet peer. The target block time is 300 seconds on all networks; testnet and devnet simply start at easier difficulty.</p>
+
+<h2 id="start-a-node">Start a node</h2>
+
+<h3 id="mainnet">Mainnet</h3>
+
+<pre><code class="language-bash">./target/release/scruple node \
+  --network mainnet \
+  --data-dir ./mainnet-data \
+  --p2p 0.0.0.0:18333 \
+  --rpc 127.0.0.1:18332 \
+  --external-addr &lt;PUBLIC_IP&gt;:18333</code></pre>
+
+<p>Binding P2P to <code>0.0.0.0</code> accepts inbound peers. <code>--external-addr</code> advertises a publicly reachable numeric <code>IP:port</code> in the P2P handshake so peers can gossip your node. Use a numeric IP, not a hostname; peer gossip rejects non-numeric hostnames to avoid SSRF and DNS amplification.</p>
+
+<h3 id="testnet">Testnet</h3>
+
+<pre><code class="language-bash">./target/release/scruple node \
+  --network testnet \
+  --data-dir ./testnet-data \
+  --p2p 0.0.0.0:28333 \
+  --rpc 127.0.0.1:28332 \
+  --external-addr &lt;PUBLIC_IP&gt;:28333 \
+  --txindex</code></pre>
+
+<h3 id="devnet">Devnet</h3>
+
+<pre><code class="language-bash">./target/release/scruple node \
+  --network devnet \
+  --data-dir ./devnet-data \
+  --p2p 127.0.0.1:18333 \
+  --rpc 127.0.0.1:18332</code></pre>
+
+<p>Devnet has no built-in DNS seeds. For a local cluster, connect nodes explicitly with <code>--seed</code> or <code>--peer</code>.</p>
+
+<h2 id="node-flags">Node flags</h2><div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--network &lt;mainnet|testnet|devnet&gt;</code></td><td>Select consensus parameters, magic, ports, and DNS seeds. Defaults to <code>mainnet</code>.</td></tr>
+<tr><td><code>--data-dir &lt;PATH&gt;</code></td><td>Directory for <code>chain.redb</code>, <code>peers.json</code>, <code>.cookie</code>, and related state. Defaults to <code>./data</code>.</td></tr>
+<tr><td><code>--p2p &lt;ADDR&gt;</code></td><td>TCP P2P bind address. Defaults to <code>127.0.0.1:&lt;network P2P port&gt;</code>.</td></tr>
+<tr><td><code>--rpc &lt;ADDR&gt;</code></td><td>HTTP JSON-RPC bind address. Defaults to <code>127.0.0.1:&lt;network RPC port&gt;</code>.</td></tr>
+<tr><td><code>--external-addr &lt;IP:PORT&gt;</code></td><td>Public numeric address advertised in the P2P handshake. Essential on a VPS bound to <code>0.0.0.0</code>.</td></tr>
+<tr><td><code>--peer &lt;ADDR&gt;</code></td><td>Repeatable explicit peer. Bypasses <code>/16</code> IPv4 and <code>/32</code> IPv6 outbound subnet diversity for LAN clusters.</td></tr>
+<tr><td><code>--seed &lt;HOST:PORT&gt;</code></td><td>Repeatable additional DNS/bootstrap seed.</td></tr>
+<tr><td><code>--no-dns-seeds</code></td><td>Disable built-in DNS seed resolution. Use for isolated LANs or offline clusters.</td></tr>
+<tr><td><code>--prune &lt;N&gt;</code></td><td>Keep only the most recent N full blocks (minimum 288). Headers, UTXOs, and the seen-address index are retained.</td></tr>
+<tr><td><code>--txindex</code></td><td>Maintain a persistent <code>txid -&gt; (height, tx_index)</code> index for confirmed <code>get_tx</code> lookups. Mutually exclusive with <code>--prune</code>.</td></tr>
+<tr><td><code>--rpc-cookie &lt;PATH&gt;</code></td><td>Mirror the generated RPC cookie to an additional path with mode <code>0600</code>. The default <code>&lt;data-dir&gt;/.cookie</code> is always written.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="data-directory">Data directory</h2><div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;data-dir&gt;/chain.redb</code></td><td>Embedded redb database: headers, height index, cumulative work, active UTXO set, raw blocks, undo logs, seen-address index, and optional tx index.</td></tr>
+<tr><td><code>&lt;data-dir&gt;/.cookie</code></td><td>Fresh 32-byte random hex RPC token, regenerated on every node restart, mode <code>0600</code>.</td></tr>
+<tr><td><code>&lt;data-dir&gt;/peers.json</code></td><td>Atomically persisted healthy peer addresses, mode <code>0600</code>, capped at 256 entries.</td></tr>
+<tr><td><code>&lt;data-dir&gt;/wallets/</code></td><td>Default multi-wallet directory used by <code>scruple-gui --wallets</code>.</td></tr>
+<tr><td><code>&lt;data-dir&gt;/pending-multisig.json</code></td><td>Tracked pending multisig outpoints created by <code>multisig propose</code>.</td></tr>
+<tr><td><code>&lt;wallet&gt;.lock</code></td><td>Exclusive OS-level sidecar lock held while a wallet is open for mutation or signing.</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout note">
+  <span class="callout-title">Restart behaviour</span>
+  <p>On restart, metadata and UTXOs load directly from <code>chain.redb</code> without replaying the chain. The RPC cookie is replaced with a new random token, so external clients must re-read <code>.cookie</code> from disk instead of caching it across restarts.</p>
+</div>
+
+<h2 id="peer-discovery-and-connectivity">Peer discovery and connectivity</h2>
+
+<p>Scruple discovers peers through built-in DNS seeds, explicit <code>--seed</code> entries, explicit <code>--peer</code> entries, and persisted <code>peers.json</code> addresses. DNS lookups expand all returned <code>A</code>/<code>AAAA</code> records and enforce outbound subnet diversity for untrusted peers.</p><div class="table-wrap"><table>
+<thead><tr><th>Mechanism</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>DNS seeds</td><td>Resolved on startup and periodically when isolated. Mainnet and testnet have built-in seeds; devnet does not.</td></tr>
+<tr><td><code>--seed</code></td><td>Adds an explicit bootstrap target. Subject to the same diversity rules as DNS peers unless also passed as <code>--peer</code>.</td></tr>
+<tr><td><code>--peer</code> / RPC <code>add_peer</code></td><td>Explicit operator target. Bypasses <code>/16</code> IPv4 and <code>/32</code> IPv6 diversity checks for LAN full-mesh clusters.</td></tr>
+<tr><td><code>peers.json</code></td><td>Healthy non-banned peers are persisted atomically every 60 seconds and on clean shutdown, then reloaded on restart.</td></tr>
+<tr><td>Peer gossip</td><td><code>GetPeers</code>/<code>Peers</code> exchange bounded address lists; misbehaving peers accrue a score and are banned at the threshold.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="vps-deployment-checklist">VPS deployment checklist</h3>
+
+<ul>
+  <li>Open only the P2P TCP port in the firewall (<code>18333</code> mainnet, <code>28333</code> testnet).</li>
+  <li>Keep the RPC port closed or bound to <code>127.0.0.1</code>.</li>
+  <li>Pass a numeric <code>--external-addr &lt;PUBLIC_IP&gt;:&lt;PORT&gt;</code>; do not use a DNS name.</li>
+  <li>Run under a service manager with restart-on-failure and a dedicated unprivileged user.</li>
+  <li>Back up the wallet file and recovery phrase separately from the chain database.</li>
+  <li>Use <code>--txindex</code> for an explorer/archive node, or <code>--prune &lt;N&gt;</code> for a bounded-disk node, but not both.</li>
+</ul>
+
+<h3 id="home-lan-cluster">Home-LAN cluster</h3>
+
+<p>Machines on the same <code>/16</code> subnet can full-mesh using explicit peers. For an offline LAN, disable DNS seeds and connect each node to the others explicitly.</p>
+
+<pre><code class="language-bash"># Node A
+./target/release/scruple node \
+  --network devnet --data-dir ./lan-a \
+  --p2p 0.0.0.0:18333 --rpc 127.0.0.1:18332 \
+  --external-addr 192.168.1.10:18333 \
+  --peer 192.168.1.11:18333 --no-dns-seeds
+
+# Node B
+./target/release/scruple node \
+  --network devnet --data-dir ./lan-b \
+  --p2p 0.0.0.0:18334 --rpc 127.0.0.1:18335 \
+  --external-addr 192.168.1.11:18334 \
+  --peer 192.168.1.10:18333 --no-dns-seeds</code></pre>
+
+<h2 id="pruning-and-transaction-index">Pruning and transaction index</h2>
+
+<p>Two storage modes change what the node retains:</p><div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>Retains</th><th>Trade-offs</th></tr></thead>
+<tbody>
+<tr><td><code>--prune &lt;N&gt;</code> (N &ge; 288)</td><td>All headers, the full active UTXO set, the seen-address index, and the most recent N full blocks plus undo logs.</td><td>Lower disk usage. Cannot reorg deeper than N blocks. Historical block bodies and confirmed tx lookups older than the window are unavailable.</td></tr>
+<tr><td><code>--txindex</code></td><td>Raw blocks, undo logs, and a persistent txid index across tip extensions and reorgs.</td><td>Archive-style confirmed <code>get_tx</code> lookups. Mutually exclusive with <code>--prune</code>. Backfills from stored unpruned blocks on startup.</td></tr>
+<tr><td>Default</td><td>Raw blocks and undo logs for the full chain, without a tx index.</td><td>Full block bodies are available, but confirmed <code>get_tx</code> requires <code>--txindex</code>.</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout warn">
+  <span class="callout-title">Do not combine prune and txindex</span>
+  <p><code>--txindex</code> cannot be combined with <code>--prune</code>. Pruned nodes discard historical block bodies that the transaction index would need. Choose one policy per data directory.</p>
+</div>
+
+<h2 id="rpc-cookie-and-authentication">RPC cookie and authentication</h2>
+
+<p>On startup the node generates a fresh 32-byte random hex token, writes it to <code>&lt;data-dir&gt;/.cookie</code> with mode <code>0600</code>, and accepts it through either of these headers:</p>
+
+<pre><code class="language-http">X-Scruple-Cookie: &lt;64-hex-token&gt;
+Authorization: Basic &lt;base64("__cookie__:&lt;64-hex-token&gt;")&gt;</code></pre>
+
+<p>The token is regenerated on every restart. Read it from disk at call time:</p>
+
+<pre><code class="language-bash">COOKIE=$(cat ./mainnet-data/.cookie)
+curl -sS http://127.0.0.1:18332 \
+  -H "X-Scruple-Cookie: $COOKIE" \
+  -H 'Content-Type: application/json' \
+  -d '{"method":"info","params":{}}'</code></pre>
+
+<p>See <a href="rpc.html">JSON-RPC API</a> for the full protocol, method reference, and client examples.</p>
+
+<h2 id="monitoring-and-shutdown">Monitoring and shutdown</h2>
+
+<pre><code class="language-bash"># Chain, mempool, peer, and storage status
+./target/release/scruple info \
+  --data-dir ./mainnet-data \
+  --rpc 127.0.0.1:18332
+
+# Recent headers
+curl -sS http://127.0.0.1:18332 \
+  -H "X-Scruple-Cookie: $(cat ./mainnet-data/.cookie)" \
+  -H 'Content-Type: application/json' \
+  -d '{"method":"get_headers","params":{"count":10}}'</code></pre>
+
+<p><code>SIGINT</code> and <code>SIGTERM</code> trigger a clean shutdown: the node stops background threads, persists healthy peers to <code>peers.json</code>, and disconnects sessions. Avoid <code>SIGKILL</code> during a reorg or block write.</p>
+
+<p>For a visual view of testnet blocks, transactions, and mempool activity, use the public <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Scruple block explorer</a>.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2><div class="table-wrap"><table>
+<thead><tr><th>Symptom</th><th>Likely cause and fix</th></tr></thead>
+<tbody>
+<tr><td>No peers after startup</td><td>Check the network preset, firewall, DNS, and seed settings. Devnet has no DNS seeds; pass <code>--peer</code> or <code>--seed</code>.</td></tr>
+<tr><td>Peers connect then drop</td><td>Wrong network magic (mainnet/testnet/devnet mismatch), clock skew, or a banned IP. Check the node logs.</td></tr>
+<tr><td>RPC returns 401</td><td>Missing or stale cookie. Re-read <code>&lt;data-dir&gt;/.cookie</code>; it rotates on restart.</td></tr>
+<tr><td>RPC returns 405</td><td>The server accepts only <code>POST</code>. Send a JSON body with <code>Content-Length</code>.</td></tr>
+<tr><td>RPC returns 413</td><td>The request body exceeds <code>2,065,536</code> bytes. Large block submissions are hex-encoded and can approach the limit.</td></tr>
+<tr><td><code>get_tx</code> says transaction not found</td><td>The node is not running with <code>--txindex</code>, or the transaction is older than the prune window.</td></tr>
+<tr><td>Cannot reorg deep enough</td><td><code>--prune N</code> limits reorg depth to N blocks. Increase N or run an archive node.</td></tr>
+<tr><td>RPC bound to non-loopback</td><td>The node warns because RPC traffic is plaintext. Put a TLS reverse proxy in front, or use an SSH tunnel.</td></tr>
+</tbody>
+</table></div>
+
+        <nav class="page-nav" aria-label="Page navigation"><a class="prev" href="getting-started.html"><span class="dir">Previous</span>Getting Started</a><a class="next" href="mining.html"><span class="dir">Next</span>Mining</a></nav>
+        <footer class="doc-footer">
+          <p>Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
+          <p class="doc-footer-links">
+            <a href="https://scruple.money" target="_blank" rel="noreferrer">scruple.money</a>
+            <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">explorer.scruple.money</a>
+            <a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub</a>
+          </p>
+          <p>Scruple is alpha software. Verify commands against <code>--help</code> and the protocol specification before relying on them.</p>
+        </footer>
+      </article>
+      <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="depth-2"><a href="#network-presets">Network presets</a></li><li class="depth-2"><a href="#start-a-node">Start a node</a></li><li class="depth-3"><a href="#mainnet">Mainnet</a></li><li class="depth-3"><a href="#testnet">Testnet</a></li><li class="depth-3"><a href="#devnet">Devnet</a></li><li class="depth-2"><a href="#node-flags">Node flags</a></li><li class="depth-2"><a href="#data-directory">Data directory</a></li><li class="depth-2"><a href="#peer-discovery-and-connectivity">Peer discovery and connectivity</a></li><li class="depth-3"><a href="#vps-deployment-checklist">VPS deployment checklist</a></li><li class="depth-3"><a href="#home-lan-cluster">Home-LAN cluster</a></li><li class="depth-2"><a href="#pruning-and-transaction-index">Pruning and transaction index</a></li><li class="depth-2"><a href="#rpc-cookie-and-authentication">RPC cookie and authentication</a></li><li class="depth-2"><a href="#monitoring-and-shutdown">Monitoring and shutdown</a></li><li class="depth-2"><a href="#troubleshooting">Troubleshooting</a></li></ul></aside>
+    </div>
+  </main>
+</div>
+<div class="search-overlay" id="search-overlay" aria-hidden="true">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search-input" type="search" placeholder="Search methods, commands, concepts…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+      <button class="icon-btn" id="search-close" type="button" aria-label="Close search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">↑ ↓ to navigate · Enter to open · / or Ctrl K to search</div>
+  </div>
+</div>
+</body>
+</html>

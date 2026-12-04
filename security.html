@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security · Scruple Docs</title>
+<meta name="description" content="Scruple threat model and operational hardening: RPC exposure, cookie handling, wallet encryption and backups, lockfiles, pruning, peer privacy, multisig signing, and alpha-risk guidance.">
+<meta name="theme-color" content="#070b0e">
+<meta property="og:title" content="Security · Scruple Docs">
+<meta property="og:description" content="Scruple threat model and operational hardening: RPC exposure, cookie handling, wallet encryption and backups, lockfiles, pruning, peer privacy, multisig signing, and alpha-risk guidance.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23070b0e'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%233ddc97' font-family='monospace'%3E%E2%84%88%3C/text%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("scruple-docs-theme");
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/style.css?v=34dca80b2b">
+<script src="assets/search-index.js?v=c67a7cf996" defer></script>
+<script src="assets/app.js?v=1c634952d4" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="sigil">℈</span>Scruple <small>Docs</small></a>
+  <span class="topbar-spacer"></span>
+  <nav class="topbar-links" aria-label="Scruple sites">
+    <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a>
+    <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Explorer <span aria-hidden="true">↗</span></a>
+  </nav>
+  <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Search documentation…</span><kbd>/</kbd>
+  </button>
+  <span class="version-pill"><span class="dot"></span>v0.1.0-alpha.1</span>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+</header>
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Scruple Docs</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link" href="index.html"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link" href="node.html"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link" href="gui.html"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">07</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">08</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">09</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link active" href="security.html" aria-current="page"><span class="num">10</span><span>Security</span></a></li><li><a class="nav-link" href="faq.html"><span class="num">11</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p><strong>v0.1.0-alpha.1</strong><br>Mainnet candidate · alpha software</p><p>Back up your 24-word phrase before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noreferrer">Website ↗</a><a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Block explorer ↗</a><a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub ↗</a></p></div></aside>
+<div class="layout">
+  <main class="main" id="content">
+    <div class="content-wrap">
+      <article class="article">
+        <p class="page-kicker">Security</p><h1>Security</h1><p class="page-lead">A practical threat model and hardening checklist for nodes, wallets, miners, and multisig cosigners.</p>
+        
+<div class="callout danger">
+  <span class="callout-title">Alpha software</span>
+  <p>Scruple is mainnet-candidate software. Treat it as alpha: review the code, run the test suite, start with small amounts, and never commit funds you cannot afford to lose. This page describes the current implementation, not a guarantee of safety.</p>
+</div>
+
+<h2 id="threat-model-at-a-glance">Threat model at a glance</h2><div class="table-wrap"><table>
+<thead><tr><th>Asset</th><th>Primary threats</th><th>Main controls</th></tr></thead>
+<tbody>
+<tr><td>24-word recovery phrase</td><td>Theft, loss, accidental disclosure, cloud or screenshot copies</td><td>Offline paper or metal backup, split from passphrase, regular restore tests</td></tr>
+<tr><td>Wallet file</td><td>Disk theft, malware, concurrent writers, corruption</td><td>Encryption at rest, <code>0600</code> permissions, OS lockfile, atomic writes</td></tr>
+<tr><td>Node RPC</td><td>Remote command execution, cookie theft, denial of service</td><td>Localhost bind, firewall, cookie secrecy, TLS reverse proxy if remote</td></tr>
+<tr><td>Peer connections</td><td>Eclipse, spoofed heights, malformed frames, traffic analysis</td><td>Subnet diversity, PoW validation, ban scoring, Dandelion++</td></tr>
+<tr><td>Mining payouts</td><td>Wrong address, lost keys, pool or node compromise</td><td>Per-block address rotation, wallet-backed payout, encrypted wallet</td></tr>
+<tr><td>Multisig vault</td><td>Cosigner compromise, blind signing, key loss</td><td>Threshold design, offline signing, independent transaction verification</td></tr>
+<tr><td>Chain data</td><td>Corruption, deep reorg, insufficient prune depth</td><td>Backups where needed, conservative prune depth, multiple nodes</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="rpc-hardening">RPC hardening</h2>
+
+<p>The JSON-RPC listener is plaintext HTTP with a bearer-style cookie. Anyone who can reach the port and read the cookie can query the node, submit transactions, add peers, and start mining. Treat it as an administrative interface.</p>
+
+<h3 id="bind-and-firewall">Bind and firewall</h3>
+
+<ul>
+  <li>Keep <code>--rpc 127.0.0.1:18332</code> (or the testnet equivalent) on servers and desktops. Do not bind <code>0.0.0.0</code> on an untrusted network.</li>
+  <li>If a remote client needs access, terminate TLS in a reverse proxy on the same host and expose only the proxy. Add authentication at the proxy as well; the cookie is not a substitute for network access control.</li>
+  <li>Firewall the RPC port even on a LAN. A compromised laptop on the same network should not reach a node's RPC.</li>
+  <li>The node warns when RPC is bound to a non-loopback address. Do not ignore that warning.</li>
+</ul>
+
+<h3 id="protect-the-cookie">Protect the cookie</h3>
+
+<ul>
+  <li><code>&lt;data-dir&gt;/.cookie</code> is created with mode <code>0600</code> and contains a fresh 32-byte random token on every node start.</li>
+  <li>Never commit the cookie, paste it into chat, or include it in screenshots. It rotates on restart, but a leaked live token is valid until then.</li>
+  <li>Prefer letting clients read <code>&lt;data-dir&gt;/.cookie</code> over passing a token with <code>--cookie</code>; command-line arguments can appear in shell history and process listings.</li>
+  <li>Do not cache the token across restarts. Re-read the file when a request returns <code>401</code>.</li>
+  <li>Backups of the data directory should not include the cookie. It is ephemeral and grants live administrative access.</li>
+</ul>
+
+<h3 id="limit-exposure">Limit exposure</h3>
+
+<ul>
+  <li>Use a dedicated OS user for the node. Do not run it as root.</li>
+  <li>Keep the host patched and use full-disk encryption where practical.</li>
+  <li>Do not expose the P2P port and the RPC port on the same interface without a firewall rule; P2P is public by design, RPC is not.</li>
+  <li>Monitor <code>info</code> for unexpected peers, bans, or mempool growth. A sudden flood of connections can be a denial-of-service attempt.</li>
+</ul>
+
+<h2 id="wallet-secrecy-and-backups">Wallet secrecy and backups</h2>
+
+<h3 id="the-recovery-phrase-is-the-wallet">The recovery phrase is the wallet</h3>
+
+<p>A 24-word BIP-39 phrase deterministically regenerates every receive and change key. Anyone with the phrase can spend every coin at every derived index. The wallet file is a convenience, not the ultimate backup.</p>
+
+<ul>
+  <li>Write the phrase on paper or metal before receiving or mining coins.</li>
+  <li>Store it offline, in a location you control. Do not use cloud notes, email drafts, password managers synced to the cloud, clipboard history, or screenshots.</li>
+  <li>Do not store the phrase and the wallet passphrase in the same place. Two factors in one location are one factor.</li>
+  <li>Test recovery on a separate machine before you rely on the backup. A backup you have never restored is a hope, not a backup.</li>
+  <li>If you suspect disclosure, create a new wallet and sweep the funds. Changing the passphrase does not change the derived keys.</li>
+</ul>
+
+<h3 id="encryption-at-rest">Encryption at rest</h3>
+
+<p>Use <code>--encrypt</code> when creating a wallet, or set <code>SCRUPLE_PASSPHRASE</code> for non-interactive runs. The encrypted envelope uses Argon2id with <code>m=19,456 KiB</code>, <code>t=2</code>, <code>p=1</code>, a 16-byte salt, and ChaCha20-Poly1305 with a 12-byte nonce. Secret material is zeroized on drop.</p>
+
+<ul>
+  <li>Argon2id slows guessing, but it cannot rescue a weak passphrase. Use a long, unique passphrase or a diceware-style phrase.</li>
+  <li>Avoid <code>--passphrase</code> on the command line: shell history, process listings, and terminal scrollback can capture it. Prefer the interactive prompt or <code>SCRUPLE_PASSPHRASE</code>.</li>
+  <li>Encryption protects a stolen disk or backup file. It does not protect against malware running as your user while the wallet is unlocked.</li>
+  <li>The wallet file is written atomically with mode <code>0600</code>. Keep it on a filesystem with sensible permissions and backups.</li>
+</ul>
+
+<h3 id="bring-your-own-entropy">Bring-your-own entropy</h3>
+
+<p>BYOE modes let you mix dice rolls, coin flips, hex, or text into seed generation. By default, 32 bytes of OS randomness are mixed in as well. <code>--no-mix-os-rng</code> requires a strong input: at least 99 dice rolls or 256 coin flips. Weak or biased entropy can silently reduce the search space.</p>
+
+<h3 id="hd-gap-limit-and-rescans">HD gap limit and rescans</h3>
+
+<p>Receive addresses use even indices and change addresses use odd indices. The default gap limit is 20. A rescan checks both the UTXO set and the ever-seen address index, so spent addresses are still discovered. On a pruned node, the ever-seen index survives pruning, but confirmed history for old blocks may not be reconstructible.</p>
+
+<h2 id="lockfiles-and-concurrent-access">Lockfiles and concurrent access</h2>
+
+<p>Mutating or signing commands and the GUI take an exclusive OS advisory lock on <code>&lt;wallet&gt;.lock</code> (mode <code>0600</code>). The lock is released automatically on normal exit or crash, so a leftover lock file does not mean the wallet is still open.</p>
+
+<ul>
+  <li>If you see <code>wallet file ... is already open in another process</code>, close the GUI or the other CLI process. Do not delete the lock file while a process is running.</li>
+  <li>The lock prevents two processes from reusing the same HD index or overwriting each other's changes. It is not a consensus lock and does not protect against copying the wallet file to another machine and using both copies.</li>
+  <li>Do not run the same wallet from two machines at once. Index reuse and conflicting spends are still possible across copies.</li>
+</ul>
+
+<h3 id="pending-outgoing-locks">Pending outgoing locks</h3>
+
+<p>When the wallet broadcasts a transaction, it records the spent outpoints as pending and excludes them from future coin selection until confirmation. <code>wallet clear-pending</code> removes those locks and pending raw transactions. Only use it when you are certain the original transaction is dead; clearing a live transaction can lead to a double-spend attempt and confusing wallet state.</p>
+
+<h2 id="pruning-reorgs-and-storage">Pruning, reorgs, and storage</h2>
+
+<ul>
+  <li><code>--prune &lt;N&gt;</code> keeps the most recent <code>N</code> full blocks (minimum 288) plus all headers, the active UTXO set, and the ever-seen address index. It discards older block bodies and undo logs.</li>
+  <li>A pruned node cannot reorg deeper than its prune window. For production mining or wallet nodes, use <code>N &gt;= 1000</code> or archive mode.</li>
+  <li><code>--txindex</code> maintains a persistent txid index for confirmed lookups. It is mutually exclusive with pruning because pruned nodes discard the historical block bodies needed to build the index.</li>
+  <li>Chain data is reproducible from the network. Wallet files, recovery phrases, and multisig key shares are not. Back up the wallet, not the chain.</li>
+  <li>If the database is corrupted, stop the node before deleting anything. Rebuilding from peers is possible but may take time; a wallet rescan is separate from chain sync.</li>
+</ul>
+
+<h2 id="peer-privacy-and-network-attacks">Peer privacy and network attacks</h2>
+
+<h3 id="p2p-is-unauthenticated-and-unencrypted">P2P is unauthenticated and unencrypted</h3>
+
+<p>Peer frames are plaintext TCP. A network observer can see peer IPs, block and transaction propagation, and traffic volume. Dandelion++ reduces the link between the originating IP and a transaction, but it is not anonymity software.</p>
+
+<ul>
+  <li>Use a VPN or Tor at the network layer if peer-IP privacy matters. Scruple does not include a built-in anonymity network.</li>
+  <li><code>fast_fluff</code> bypasses the stem phase and makes the origin easier to correlate. Use it only when 0-conf latency matters more than privacy.</li>
+  <li>Transaction contents are public once broadcast. Addresses and amounts are visible on-chain; there are no confidential amounts.</li>
+</ul>
+
+<h3 id="eclipse-and-spoofing">Eclipse and spoofing</h3>
+
+<ul>
+  <li>Outbound subnet diversity limits how many peers an attacker can occupy from one <code>/16</code> or <code>/32</code>. Explicit peers bypass diversity, so only add peers you trust.</li>
+  <li>Headers are validated for PoW, difficulty, timestamps, and version before blocks are fetched. A peer cannot make an invalid chain valid by claiming a higher height.</li>
+  <li>Compare tips across independent nodes or the <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">block explorer</a> if you suspect an eclipse. A node with zero peers cannot learn the network tip.</li>
+  <li>Bans are local and expire after one hour. They are a DoS mitigation, not a global reputation system.</li>
+</ul>
+
+<h3 id="external-address-advertisement">External address advertisement</h3>
+
+<p><code>--external-addr</code> must be a numeric <code>IP:port</code>. Peer gossip rejects non-numeric hostnames to prevent SSRF and DNS amplification. Advertising a DNS name is not supported. The advertised address is also treated as self during dial checks, which prevents a VPS from connecting to itself.</p>
+
+<h3 id="dns-seeds">DNS seeds</h3>
+
+<p>Built-in DNS seeds are convenient bootstrap points, not trust anchors. If DNS is poisoned or the seeds are unavailable, the node may start isolated. Use explicit <code>--seed</code> or <code>--peer</code> entries you trust, and verify the chain tip independently. <code>--no-dns-seeds</code> is appropriate for private LANs and air-gapped test setups.</p>
+
+<h2 id="mining-security">Mining security</h2>
+
+<ul>
+  <li>Mine to a wallet you control, not a raw address you cannot spend from. <code>scruple mine --wallet</code> rotates to the next unused receive address per block and labels the coin.</li>
+  <li>An encrypted wallet still needs the passphrase available to the miner. Run the miner on a dedicated, hardened host and limit who can read its environment and process memory.</li>
+  <li>Verify the payout address before starting a long mining session. A typo in a legacy hex address is unrecoverable; use Bech32m.</li>
+  <li>Mining to an <code>xsl2:</code> vault is supported, but spending the reward requires the multisig ceremony. Coinbase maturity still applies.</li>
+  <li>A stale template wastes hashpower. The continuous miner watches the tip every two seconds and cancels stale work; long synchronous RPC <code>mine</code> calls do not have the same responsiveness.</li>
+</ul>
+
+<h2 id="multisig-security">Multisig security</h2>
+
+<p>Native <code>xsl2:</code> vaults remove the script VM from the trust path, but the human process is still the weak point.</p>
+
+<ul>
+  <li>Choose a threshold that matches your failure model. 2-of-3 protects against one lost or compromised key; 3-of-5 may suit an organisation.</li>
+  <li>Generate cosigner keys on separate machines. Do not derive all cosigner keys from one seed or store all shares on one disk.</li>
+  <li>Back up each cosigner's recovery phrase independently. Losing more than <code>N - M</code> keys makes the vault unspendable.</li>
+  <li>Sign only after independently verifying the transaction: recipient, amount, fee, change address, and the exact <code>PartialTx</code> digest. A malicious coordinator can otherwise present a different spend.</li>
+  <li>Verify the vault address out-of-band. A swapped public key or address changes the vault and can redirect funds.</li>
+  <li>Finalisation verifies threshold signatures before assembling the transaction. Still inspect the final raw transaction or txid before broadcasting.</li>
+  <li>Offline signing is only as safe as the machine that builds the unsigned transaction and the machine that broadcasts it. Keep the signing host minimal and disconnected when not in use.</li>
+</ul>
+
+<h2 id="0-conf-acceptance">0-conf acceptance</h2>
+
+<p>Ownership-Proven FSS-RBF protects recipient outputs: a fee bump cannot reduce, redirect, or remove a merchant's output without a signature from that recipient. Double-spend proofs expose unauthorised conflicts to the network. These are strong mitigations, but 0-conf is still not finality.</p>
+
+<ul>
+  <li>For low-value retail, accept 0-conf with a double-spend proof check and a sensible fee policy.</li>
+  <li>For high-value payments, wait for confirmations. A miner can include a conflicting transaction, and a network partition can hide a proof.</li>
+  <li>Do not treat the absence of a proof as proof of honesty. It only means no conflicting spend has been observed by your node.</li>
+  <li>Use <code>fast_fluff</code> for point-of-sale so the transaction reaches the network immediately.</li>
+</ul>
+
+<h2 id="supply-chain-and-build-integrity">Supply chain and build integrity</h2>
+
+<ul>
+  <li>Build from a reviewed commit and keep the toolchain and dependencies up to date.</li>
+  <li>Run <code>cargo test --release --workspace</code> before deploying a new binary.</li>
+  <li>Pin or audit dependencies where possible. A compromised crate can steal keys or alter transaction construction.</li>
+  <li>Verify release binaries against a known hash or build reproducibly where practical.</li>
+  <li>Do not run a GUI or CLI downloaded from an unofficial source with a funded wallet.</li>
+</ul>
+
+<h2 id="operational-checklist">Operational checklist</h2><div class="table-wrap"><table>
+<thead><tr><th>Area</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>Wallet</td><td>Recovery phrase written offline; passphrase stored separately; restore tested; wallet file encrypted and <code>0600</code>.</td></tr>
+<tr><td>RPC</td><td>Bound to localhost; firewall closed; cookie not in shell history or screenshots; TLS proxy if remote.</td></tr>
+<tr><td>Node</td><td>Dedicated user; disk encryption; patched OS; data directory permissions reviewed; logs protected.</td></tr>
+<tr><td>Network</td><td>Numeric <code>--external-addr</code>; trusted explicit peers only; DNS seeds understood; tip verified independently.</td></tr>
+<tr><td>Storage</td><td>Prune depth at least 1,000 for production; no prune with <code>--txindex</code>; free space monitored.</td></tr>
+<tr><td>Mining</td><td>Payout wallet verified; encrypted wallet; dedicated host; stale-tip watcher enabled.</td></tr>
+<tr><td>Multisig</td><td>Keys on separate machines; independent transaction verification; threshold and backups documented.</td></tr>
+<tr><td>Payments</td><td>0-conf limits defined; confirmations required for high value; dsproof monitoring enabled.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="what-is-not-protected">What is not protected</h2>
+
+<ul>
+  <li><strong>Compromised endpoints.</strong> Malware with access to your user session can read an unlocked wallet, log keystrokes, or replace addresses in the clipboard.</li>
+  <li><strong>Social engineering.</strong> No cryptographic control prevents you from sending coins to an attacker's address.</li>
+  <li><strong>Chain-level privacy.</strong> Amounts and addresses are public. Dandelion++ is not a mixer.</li>
+  <li><strong>Lost keys.</strong> There is no custodian, recovery service, or admin key. Lost recovery phrases mean lost funds.</li>
+  <li><strong>Deep reorgs beyond the prune window.</strong> A pruned node may not be able to follow a very deep reorg; archive nodes are safer for high-value services.</li>
+  <li><strong>Quantum attacks on the whole stack.</strong> SQIsign addresses the signature layer, but wallet software, operating systems, and RandomX implementations still need their own review.</li>
+</ul>
+
+        <nav class="page-nav" aria-label="Page navigation"><a class="prev" href="protocol.html"><span class="dir">Previous</span>Protocol</a><a class="next" href="faq.html"><span class="dir">Next</span>FAQ &amp; Troubleshooting</a></nav>
+        <footer class="doc-footer">
+          <p>Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
+          <p class="doc-footer-links">
+            <a href="https://scruple.money" target="_blank" rel="noreferrer">scruple.money</a>
+            <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">explorer.scruple.money</a>
+            <a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub</a>
+          </p>
+          <p>Scruple is alpha software. Verify commands against <code>--help</code> and the protocol specification before relying on them.</p>
+        </footer>
+      </article>
+      <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="depth-2"><a href="#threat-model-at-a-glance">Threat model at a glance</a></li><li class="depth-2"><a href="#rpc-hardening">RPC hardening</a></li><li class="depth-3"><a href="#bind-and-firewall">Bind and firewall</a></li><li class="depth-3"><a href="#protect-the-cookie">Protect the cookie</a></li><li class="depth-3"><a href="#limit-exposure">Limit exposure</a></li><li class="depth-2"><a href="#wallet-secrecy-and-backups">Wallet secrecy and backups</a></li><li class="depth-3"><a href="#the-recovery-phrase-is-the-wallet">The recovery phrase is the wallet</a></li><li class="depth-3"><a href="#encryption-at-rest">Encryption at rest</a></li><li class="depth-3"><a href="#bring-your-own-entropy">Bring-your-own entropy</a></li><li class="depth-3"><a href="#hd-gap-limit-and-rescans">HD gap limit and rescans</a></li><li class="depth-2"><a href="#lockfiles-and-concurrent-access">Lockfiles and concurrent access</a></li><li class="depth-3"><a href="#pending-outgoing-locks">Pending outgoing locks</a></li><li class="depth-2"><a href="#pruning-reorgs-and-storage">Pruning, reorgs, and storage</a></li><li class="depth-2"><a href="#peer-privacy-and-network-attacks">Peer privacy and network attacks</a></li><li class="depth-3"><a href="#p2p-is-unauthenticated-and-unencrypted">P2P is unauthenticated and unencrypted</a></li><li class="depth-3"><a href="#eclipse-and-spoofing">Eclipse and spoofing</a></li><li class="depth-3"><a href="#external-address-advertisement">External address advertisement</a></li><li class="depth-3"><a href="#dns-seeds">DNS seeds</a></li><li class="depth-2"><a href="#mining-security">Mining security</a></li><li class="depth-2"><a href="#multisig-security">Multisig security</a></li><li class="depth-2"><a href="#0-conf-acceptance">0-conf acceptance</a></li><li class="depth-2"><a href="#supply-chain-and-build-integrity">Supply chain and build integrity</a></li><li class="depth-2"><a href="#operational-checklist">Operational checklist</a></li><li class="depth-2"><a href="#what-is-not-protected">What is not protected</a></li></ul></aside>
+    </div>
+  </main>
+</div>
+<div class="search-overlay" id="search-overlay" aria-hidden="true">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search-input" type="search" placeholder="Search methods, commands, concepts…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+      <button class="icon-btn" id="search-close" type="button" aria-label="Close search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">↑ ↓ to navigate · Enter to open · / or Ctrl K to search</div>
+  </div>
+</div>
+</body>
+</html>

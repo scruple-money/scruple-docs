@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop GUI · Scruple Docs</title>
+<meta name="description" content="Use scruple-gui: an embedded full node, multi-wallet manager, RandomX miner, coin control, QR receive, and multisig cosigner.">
+<meta name="theme-color" content="#070b0e">
+<meta property="og:title" content="Desktop GUI · Scruple Docs">
+<meta property="og:description" content="Use scruple-gui: an embedded full node, multi-wallet manager, RandomX miner, coin control, QR receive, and multisig cosigner.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23070b0e'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%233ddc97' font-family='monospace'%3E%E2%84%88%3C/text%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("scruple-docs-theme");
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/style.css?v=34dca80b2b">
+<script src="assets/search-index.js?v=c67a7cf996" defer></script>
+<script src="assets/app.js?v=1c634952d4" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html"><span class="sigil">℈</span>Scruple <small>Docs</small></a>
+  <span class="topbar-spacer"></span>
+  <nav class="topbar-links" aria-label="Scruple sites">
+    <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a>
+    <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Explorer <span aria-hidden="true">↗</span></a>
+  </nav>
+  <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span>Search documentation…</span><kbd>/</kbd>
+  </button>
+  <span class="version-pill"><span class="dot"></span>v0.1.0-alpha.1</span>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+</header>
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Scruple Docs</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link" href="index.html"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link" href="node.html"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link active" href="gui.html" aria-current="page"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">07</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">08</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">09</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link" href="security.html"><span class="num">10</span><span>Security</span></a></li><li><a class="nav-link" href="faq.html"><span class="num">11</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p><strong>v0.1.0-alpha.1</strong><br>Mainnet candidate · alpha software</p><p>Back up your 24-word phrase before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noreferrer">Website ↗</a><a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Block explorer ↗</a><a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub ↗</a></p></div></aside>
+<div class="layout">
+  <main class="main" id="content">
+    <div class="content-wrap">
+      <article class="article">
+        <p class="page-kicker">Desktop GUI</p><h1>Desktop GUI</h1><p class="page-lead">A pure-Rust desktop wallet with an embedded full node, multi-wallet manager, miner, and multisig cosigner.</p>
+        
+<div class="callout note">
+  <span class="callout-title">Embedded node</span>
+  <p><code>scruple-gui</code> embeds the full validating node in-process: P2P, cookie-authenticated JSON-RPC, redb storage, optional pruning, optional txindex, and the RandomX miner. It is not a light client; it validates and relays the chain itself.</p>
+</div>
+
+<h2 id="launch">Launch</h2>
+
+<pre><code class="language-bash">./target/release/scruple-gui \
+  --network devnet \
+  --data-dir ./data \
+  --wallet ./wallet.json</code></pre>
+
+<p>To manage multiple wallets in a directory instead of opening a direct wallet file:</p>
+
+<pre><code class="language-bash">./target/release/scruple-gui \
+  --network devnet \
+  --data-dir ./data \
+  --wallets ./data/wallets \
+  --open my-wallet</code></pre>
+
+<p>You can also choose an initial tab with <code>--tab</code>:</p>
+
+<pre><code class="language-bash">./target/release/scruple-gui \
+  --network devnet \
+  --data-dir ./data \
+  --wallet ./wallet.json \
+  --tab miner</code></pre><div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--network &lt;mainnet|testnet|devnet&gt;</code></td><td>Network preset. Defaults to <code>mainnet</code>.</td></tr>
+<tr><td><code>--data-dir &lt;PATH&gt;</code></td><td>Embedded node data directory: chainstate, peers, cookie, and default wallets. Defaults to <code>./data</code>.</td></tr>
+<tr><td><code>--wallet &lt;PATH&gt;</code></td><td>Open or create a direct wallet file.</td></tr>
+<tr><td><code>--wallets &lt;PATH&gt;</code></td><td>Multi-wallet directory. Defaults to <code>&lt;data-dir&gt;/wallets</code>.</td></tr>
+<tr><td><code>--open &lt;NAME&gt;</code></td><td>Open a wallet by name from <code>--wallets</code> on startup.</td></tr>
+<tr><td><code>--tab &lt;NAME&gt;</code></td><td>Initial tab: <code>overview</code>, <code>activity</code>, <code>addresses</code>, <code>coins</code>, <code>send</code>, <code>receive</code>, <code>multisig</code>, or <code>node</code>.</td></tr>
+<tr><td><code>--p2p &lt;ADDR&gt;</code></td><td>P2P bind address. Defaults to <code>127.0.0.1:&lt;network P2P port&gt;</code>.</td></tr>
+<tr><td><code>--rpc &lt;ADDR&gt;</code></td><td>Embedded RPC bind address. Defaults to <code>127.0.0.1:&lt;network RPC port&gt;</code>.</td></tr>
+<tr><td><code>--external-addr &lt;IP:PORT&gt;</code></td><td>Public numeric address advertised to peers.</td></tr>
+<tr><td><code>--peer &lt;ADDR&gt;</code></td><td>Repeatable explicit peer; bypasses subnet diversity for LAN clusters.</td></tr>
+<tr><td><code>--seed &lt;HOST:PORT&gt;</code></td><td>Repeatable additional DNS/bootstrap seed.</td></tr>
+<tr><td><code>--no-dns-seeds</code></td><td>Disable built-in DNS seed resolution.</td></tr>
+<tr><td><code>--prune &lt;N&gt;</code></td><td>Keep only the most recent N full blocks (minimum 288).</td></tr>
+<tr><td><code>--txindex</code></td><td>Enable the persistent transaction index. Mutually exclusive with <code>--prune</code>.</td></tr>
+<tr><td><code>--rpc-cookie &lt;PATH&gt;</code></td><td>Mirror the generated RPC cookie to an additional path.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="wallet-manager-and-seed-wizard">Wallet manager and seed wizard</h2>
+
+<p>The GUI can manage multiple wallets in a directory and open them by name. The seed wizard supports creating a fresh wallet, recovering from a 24-word phrase, and generating from bring-your-own-entropy (BYOE) sources. Wallet encryption, lockfile protection, and HD receive/change separation match the CLI.</p>
+
+<ul>
+  <li><strong>Create:</strong> generates a 24-word phrase and shows it once for backup.</li>
+  <li><strong>Recover:</strong> accepts a 24-word phrase and derives an initial gap of addresses.</li>
+  <li><strong>BYOE:</strong> dice rolls, coin flips, exact hex, or text, optionally mixed with OS RNG.</li>
+  <li><strong>Encrypt:</strong> Argon2id + ChaCha20-Poly1305 at rest, with atomic <code>0600</code> writes.</li>
+  <li><strong>Lock:</strong> an exclusive sidecar lock prevents concurrent CLI/GUI mutation.</li>
+</ul>
+
+<h2 id="tabs">Tabs</h2>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag">Overview</span>
+    <h4>Overview &amp; Miner</h4>
+    <p>Chain status, balance summary, and a live RandomX solo miner with per-block rotating payout addresses.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Activity</span>
+    <h4>Activity</h4>
+    <p>Chain-synced transaction history with mined, received, sent, self, and pending entries, plus a full transaction detail view.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Addresses</span>
+    <h4>Addresses</h4>
+    <p>Even receive and odd change address chains, inline labels, and address export.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Coins</span>
+    <h4>Coins</h4>
+    <p>UTXO list with freeze/unfreeze, labels, maturity state, and multi-select coin control.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Send</span>
+    <h4>Send</h4>
+    <p>Live mempool fee presets (Min/Normal/Priority), Send Max, exact byte/fee preview, and two-step confirmation.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Receive</span>
+    <h4>Receive</h4>
+    <p>Fresh unused even receive address with a QR code and optional label.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Multisig</span>
+    <h4>Multisig / Cosign</h4>
+    <p><code>xsl2:</code> vault derivation and <code>PartialTx</code> sign, merge, finalize, and broadcast.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Node</span>
+    <h4>Node &amp; Peers</h4>
+    <p>Genesis information, recent blocks, mempool, active peers, and the ban list.</p>
+  </div>
+</div>
+
+<h2 id="mining-in-the-gui">Mining in the GUI</h2>
+
+<p>The Overview tab runs a RandomX solo miner against the embedded node. It supports thread selection, Light or Full-Memory mode, live hashrate, and payout rotation when a wallet is open. Each accepted block is labeled and the miner rotates to the next unused even receive address, just like <code>scruple mine --wallet</code>.</p>
+
+<div class="callout warn">
+  <span class="callout-title">Full-Memory RAM</span>
+  <p>Enabling Full-Memory mode allocates a ~2 GB RandomX dataset. Ensure the machine has roughly 2.5 GB free RAM before enabling it, especially while the embedded node and GUI are running.</p>
+</div>
+
+<h2 id="sending-with-the-gui">Sending with the GUI</h2>
+
+<p>The Send tab uses a two-step flow:</p>
+
+<ol>
+  <li>Enter a recipient address, amount, and fee preference. The GUI shows an exact transaction preview with serialized bytes, inputs, outputs, change, and fee.</li>
+  <li>Review and confirm, then broadcast. The wallet persists the pending spend before submitting so a crash cannot lose the double-spend lock.</li>
+</ol>
+
+<p>Fee presets are derived from the live mempool. <strong>Min</strong> uses the minimum relay rate, <strong>Normal</strong> targets a competitive rate, and <strong>Priority</strong> targets faster inclusion. Send Max sweeps selected or economical mature UTXOs into a single output with zero change.</p>
+
+<h2 id="coin-control-and-labels">Coin control and labels</h2>
+
+<p>The Coins tab supports freezing UTXOs, assigning labels, and selecting specific coins for a spend. Frozen coins are excluded from automatic selection and rejected by explicit coin control until unfrozen. Labels are stored in the wallet file and can be applied to addresses or outpoints.</p>
+
+<h2 id="receive-and-qr">Receive and QR</h2>
+
+<p>The Receive tab derives a fresh unused even receive address and renders a QR code. Verify the address on the receiving device and prefer Bech32m addresses with a network prefix and checksum. Legacy <code>xsl1:</code> hex addresses are also supported.</p>
+
+<h2 id="multisig-in-the-gui">Multisig in the GUI</h2>
+
+<p>The Multisig / Cosign tab can derive a vault from cosigner public keys, create a <code>PartialTx</code>, add signatures from the open wallet, merge cosigner files, finalize the threshold, and broadcast. It follows the same canonical rules as the CLI. See <a href="multisig.html">Multisig</a>.</p>
+
+<h2 id="node-and-peer-view">Node and peer view</h2>
+
+<p>The Node &amp; Peers tab shows genesis parameters, recent blocks, mempool contents, connected peers with direction and height, and the IP ban list. It is a read-only operational view; use the CLI or RPC for scripted control.</p>
+
+<h2 id="operational-notes">Operational notes</h2>
+
+<ul>
+  <li>The GUI holds the wallet lock while a wallet is open. Close the wallet or the GUI before running mutating CLI commands on the same file.</li>
+  <li>The embedded node writes <code>&lt;data-dir&gt;/.cookie</code> on startup. External scripts can use the same RPC endpoint while the GUI runs.</li>
+  <li>RPC remains plaintext HTTP. Keep it on localhost unless you add a TLS proxy.</li>
+  <li>Use <code>--network devnet</code> or <code>--network testnet</code> for experimentation; mainnet defaults are real funds.</li>
+  <li>Back up the 24-word phrase, not just the wallet file.</li>
+  <li>If the GUI fails to start on Wayland/X11, check the graphics drivers and the <code>eframe</code> backend; the CLI node has no GUI dependencies.</li>
+</ul>
+
+        <nav class="page-nav" aria-label="Page navigation"><a class="prev" href="mining.html"><span class="dir">Previous</span>Mining</a><a class="next" href="wallet.html"><span class="dir">Next</span>Wallet</a></nav>
+        <footer class="doc-footer">
+          <p>Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
+          <p class="doc-footer-links">
+            <a href="https://scruple.money" target="_blank" rel="noreferrer">scruple.money</a>
+            <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">explorer.scruple.money</a>
+            <a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub</a>
+          </p>
+          <p>Scruple is alpha software. Verify commands against <code>--help</code> and the protocol specification before relying on them.</p>
+        </footer>
+      </article>
+      <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="depth-2"><a href="#launch">Launch</a></li><li class="depth-2"><a href="#wallet-manager-and-seed-wizard">Wallet manager and seed wizard</a></li><li class="depth-2"><a href="#tabs">Tabs</a></li><li class="depth-2"><a href="#mining-in-the-gui">Mining in the GUI</a></li><li class="depth-2"><a href="#sending-with-the-gui">Sending with the GUI</a></li><li class="depth-2"><a href="#coin-control-and-labels">Coin control and labels</a></li><li class="depth-2"><a href="#receive-and-qr">Receive and QR</a></li><li class="depth-2"><a href="#multisig-in-the-gui">Multisig in the GUI</a></li><li class="depth-2"><a href="#node-and-peer-view">Node and peer view</a></li><li class="depth-2"><a href="#operational-notes">Operational notes</a></li></ul></aside>
+    </div>
+  </main>
+</div>
+<div class="search-overlay" id="search-overlay" aria-hidden="true">
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search-input" type="search" placeholder="Search methods, commands, concepts…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+      <button class="icon-btn" id="search-close" type="button" aria-label="Close search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-hint">↑ ↓ to navigate · Enter to open · / or Ctrl K to search</div>
+  </div>
+</div>
+</body>
+</html>
