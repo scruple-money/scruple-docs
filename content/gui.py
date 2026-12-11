@@ -70,7 +70,7 @@ CONTENT = r"""
   <div class="card">
     <span class="tag">Overview</span>
     <h4>Overview &amp; Miner</h4>
-    <p>Chain status, balance summary, and a live RandomX solo miner with per-block rotating payout addresses.</p>
+    <p>Chain status, balance summary, and a live RandomX miner supporting both Solo Node (with per-block rotating payout addresses) and Pool Mining (<code>scruple-pool-v1</code>).</p>
   </div>
   <div class="card">
     <span class="tag">Activity</span>
@@ -111,7 +111,7 @@ CONTENT = r"""
 
 <h2>Mining in the GUI</h2>
 
-<p>The Overview tab runs a RandomX solo miner against the embedded node. It supports thread selection, Light or Full-Memory mode, live hashrate, and payout rotation when a wallet is open. Each accepted block is labeled and the miner rotates to the next unused even receive address, just like <code>scruple mine --wallet</code>.</p>
+<p>The Overview Miner card includes a <strong>Solo Node | Pool Mining</strong> toggle. In <strong>Solo Node</strong> mode, it mines against the embedded node with thread selection, Light or Full-Memory mode, live hashrate, and per-block payout address rotation when a wallet is open. In <strong>Pool Mining</strong> mode, it connects to any user-configured <code>scruple-pool-v1</code> WebSocket pool stored in <code>&lt;data-dir&gt;/pools.json</code> (with live status, accepted/rejected shares, VarDiff share difficulty, and plaintext remote <code>ws://</code> warnings). See <a href="mining.html">Mining</a> for details.</p>
 
 <div class="callout warn">
   <span class="callout-title">Full-Memory RAM</span>

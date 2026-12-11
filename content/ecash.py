@@ -1,0 +1,358 @@
+TITLE = "eCash (Scruple Mint)"
+DESCRIPTION = "Use post-quantum Scruple eCash for instant, private scashA... bearer-note payments and integrate SIP-0002 v1.1 eCash into wallets and apps via the Rust SDK or HTTP/JSON API."
+LEAD = "Instant, private, post-quantum bearer-note payments (SIP-0002 v1.1) backed 1:1 by Scruple L1 — how to pay with eCash and integrate it into wallets and apps."
+
+CONTENT = r"""
+<div class="callout danger">
+  <span class="callout-title">Highly experimental &mdash; devnet &amp; testnet only</span>
+  <p><code>scruple-mint</code> and <code>scruple-cash-wallet</code> are early, unaudited reference implementations of <strong>SIP-0002 v1.1</strong>. Their STARK AIR circuit, distributed BFT state machine, <code>xsl2:</code> vaults, and wallet SDK have <strong>not</strong> undergone independent cryptographic or security audits. <strong>Do not deposit, custody, or risk real Mainnet XSL.</strong> Use strictly on Scruple <code>devnet</code> or <code>testnet</code> (<code>dxsl1...</code> / <code>txsl1...</code>).</p>
+</div>
+
+<h2>What Scruple eCash is</h2>
+
+<p><strong>Scruple eCash</strong> (<a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-mint</code></a>, implementing <a href="https://github.com/scruple-money/sips/blob/master/sip-0002.md" target="_blank" rel="noopener noreferrer">SIP-0002 v1.1</a>) lets users send and receive <strong>instant, private off-chain payments</strong> backed 1:1 by XSL locked in unmodified Scruple L1 M-of-N <code>xsl2:</code> multisig vaults. Every cryptographic layer is 100% pure Rust and post-quantum (BLAKE3, Winterfell FRI STARKs, SQIsign Round-3 Level 1, and NIST FIPS-204 ML-DSA-65) with zero elliptic curves and zero trusted setup.</p>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag">Instant</span>
+    <h4>Portable <code>scashA...</code> bearer notes</h4>
+    <p>Send exact grain amounts as ~125-character checksummed tokens over chat, QR, NFC, or HTTP 402 without waiting 5 minutes for L1 block confirmations.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Private</span>
+    <h4>Hidden amounts &amp; unlinkable spends</h4>
+    <p>Every swap and melt is proven in a &le; 64 KB Winterfell FRI STARK that hides note amounts and breaks linkability between deposits and spends.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Recoverable</span>
+    <h4>24-word BIP-39 seed backup</h4>
+    <p>Deterministic HD note derivation and encrypted ChaCha20-Poly1305 recovery hints let you restore unspent eCash across federations from one 24-word phrase.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Interoperable</span>
+    <h4>Cross-federation atomic swaps</h4>
+    <p>Pay users on a different federation atomically using post-quantum BLAKE3 + SQIsign HTLCs evaluated against BFT consensus time.</p>
+  </div>
+</div>
+
+<h2>Using eCash for payments (<code>scruple-cash</code>)</h2>
+
+<p>Most users never run a mint&mdash;they simply install a wallet (or build the <code>scruple-cash</code> CLI), join one or more trusted federations, deposit pocket-change XSL, and pay or get paid instantly.</p>
+
+<h3>1. Build <code>scruple-cash</code> &amp; initialize a wallet</h3>
+
+<pre><code class="language-bash">git clone https://github.com/scruple-money/scruple-mint.git
+cd scruple-mint
+cargo build --release --bin scruple-cash
+
+# Create a 24-word BIP-39 multi-federation eCash wallet (write down the 24 words offline!)
+./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash init</code></pre>
+
+<h3>2. Join a federation</h3>
+
+<p>Pass one or more guardian HTTPS URLs for the federation you want to use. <code>scruple-cash</code> automatically verifies network matching, enforces the normative <code>3M &gt; 2N</code> BFT quorum invariant (rejecting unsafe quorums like 2-of-3 or 3-of-5), verifies <code>federation_id</code> and M-of-N ML-DSA-65 root attestations, and stores all guardian URLs for automatic failover.</p>
+
+<pre><code class="language-bash"># Join a multi-guardian testnet federation (native TLS 1.3 via rustls)
+./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
+  join https://g1.testnet.example.com https://g2.testnet.example.com https://g3.testnet.example.com https://g4.testnet.example.com</code></pre>
+
+<h3>3. Deposit XSL &rarr; eCash (Mint)</h3>
+
+<p>Request a deposit quote for the amount in grains (<code>1 XSL = 100,000,000 grains</code>, minimum <code>5,000</code> grains dust floor), pay the returned <code>txsl1z...</code> L1 vault address from any Scruple wallet, and mint your eCash notes once confirmed (no STARK proof is needed for minting):</p>
+
+<pre><code class="language-bash"># Request an L1 deposit address (replace &lt;FED_ID&gt; with the 64-hex federation_id)
+./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
+  mint-quote --fed-id &lt;FED_ID&gt; --amount 100000000
+
+# After sending 1 XSL to the quoted txsl1z... address, wait for confirmations and mint notes
+./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
+  mint --fed-id &lt;FED_ID&gt; --quote-id &lt;QUOTE_ID&gt; --wait</code></pre>
+
+<h3>4. Send an eCash payment</h3>
+
+<p>Generate a portable <code>scashA...</code> bearer token for any exact amount (<code>send</code> automatically selects notes, refreshes the 1,024-leaf privacy subtree, proves a STARK <code>/v1/swap</code>, keeps your change note with an encrypted recovery hint, and outputs the token):</p>
+
+<pre><code class="language-bash">./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
+  send --fed-id &lt;FED_ID&gt; --amount 25000 --memo "coffee"
+# Outputs a ~125-char scashA... token you can paste or encode as a QR code</code></pre>
+
+<h3>5. Receive an eCash payment</h3>
+
+<p>Pass the received <code>scashA...</code> token to <code>receive</code>. If the token comes from a new federation, the wallet verifies and joins it automatically before swapping the note into your own wallet:</p>
+
+<pre><code class="language-bash">./target/release/scruple-cash --network testnet --wallet-dir ./bob-ecash \
+  receive "scashA..."</code></pre>
+
+<div class="callout warn">
+  <span class="callout-title">Always swap on receipt</span>
+  <p>An incoming <code>scashA...</code> token contains a secret generated by the <strong>sender</strong>. Until you run <code>receive</code> (which immediately executes a STARK <code>/v1/swap</code> into a fresh secret derived from your own 24-word seed), the sender could still double-spend that token and it cannot be restored from your backup phrase. Never treat an un-swapped token as settled payment.</p>
+</div>
+
+<h3>6. Withdraw back to Scruple L1 (Melt)</h3>
+
+<p>Convert eCash back to any Scruple L1 Bech32m address (<code>txsl1p...</code> single-sig or <code>txsl1z...</code> multisig vault; minimum <code>5,000</code> grains). Choose <code>--speed batched</code> for lower fees or <code>--speed immediate</code> for faster L1 broadcast:</p>
+
+<pre><code class="language-bash"># Submit a confirmation-atomic melt back to Scruple L1
+./target/release/scruple-cash --network testnet --wallet-dir ./bob-ecash \
+  melt --fed-id &lt;FED_ID&gt; --address txsl1p... --amount 20000 --speed batched
+
+# Track settlement (PENDING / AWAITING_REFILL / BROADCAST / CONFIRMED / REFUNDED)
+./target/release/scruple-cash --network testnet --wallet-dir ./bob-ecash \
+  melt-status --fed-id &lt;FED_ID&gt; --quote-id &lt;MELT_QUOTE_ID&gt;</code></pre>
+
+<p>Melts are <strong>confirmation-atomic</strong>: your input nullifiers remain <code>PENDING</code> (never permanently burned on submission) until the L1 transaction reaches required confirmations. If a payout times out or fails to confirm, the federation cleanly un-spends your original notes (Path A) or mints an attested refund note (Path B) so funds are never lost.</p>
+
+<h3>7. Recover from your 24-word phrase</h3>
+
+<p>If you lose your device, restore all unspent notes across one or more federations using your 24-word BIP-39 mnemonic. Restore queries are automatically padded with decoys, shuffled, and split across guardians:</p>
+
+<pre><code class="language-bash">./target/release/scruple-cash --network testnet --wallet-dir ./bob-restored \
+  restore --mnemonic "word1 word2 ... word24" \
+  --federations https://g1.testnet.example.com</code></pre>
+
+<h3>8. Cross-federation payments (Atomic HTLC swaps)</h3>
+
+<p>Users on different federations can pay each other atomically via post-quantum BLAKE3 + SQIsign HTLCs (locktimes are evaluated strictly against BFT <code>epoch_timestamp</code>, never local clocks):</p>
+
+<pre><code class="language-bash"># 1. Receiver generates a BLAKE3 HTLC invoice (saves 32-byte preimage locally)
+./target/release/scruple-cash --network testnet --wallet-dir ./bob-ecash \
+  htlc-create --invoice --amount 10000
+
+# 2. Sender locks an HTLC scashA... note payable to receiver's 83-byte SQIsign pubkey
+./target/release/scruple-cash --network testnet --wallet-dir ./alice-ecash \
+  htlc-create --fed-id &lt;FED_ID&gt; --amount 10000 \
+  --htlc-digest &lt;HTLC_DIGEST_HEX&gt; --receiver-pk &lt;BOB_SQISIGN_PK_166_HEX&gt; --locktime-secs 600
+
+# 3. Receiver claims with preimage + SQIsign signature (or sender runs htlc-refund after locktime)
+./target/release/scruple-cash --network testnet --wallet-dir ./bob-ecash \
+  htlc-claim "scashA..." --preimage &lt;PREIMAGE_HEX&gt;</code></pre>
+
+<div class="callout tip">
+  <span class="callout-title">Pocket-change custody model</span>
+  <p>A federated mint resists up to <code>f</code> Byzantine guardians under <code>3M &gt; 2N</code>, but if <code>&ge; M</code> guardians collude they control the L1 vaults (public vault addresses and signed epoch roots make misbehaviour detectable, not preventable). Treat eCash like cash in your pocket: configure per-federation soft balance caps, spread balances across federations, and melt long-term savings back to your own L1 wallet or <a href="multisig.html"><code>xsl2:</code> multisig vault</a>.</p>
+</div>
+
+<h2>Wallet &amp; app integration guide</h2>
+
+<p>Applications (<code>scruple-gui</code>, mobile wallets, <code>scruple-pay</code> HTTP 402 gateways, browser extensions, and third-party services) can integrate Scruple eCash via two paths:</p>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag">Recommended</span>
+    <h4>Path A: Rust SDK (<code>scruple-cash-wallet</code>)</h4>
+    <p>Embed directly in Rust apps or expose via UniFFI / JNI / C-ABI to Android and iOS. Handles HD derivation, encrypted persistence, multi-guardian failover, ML-DSA-65 verification, 1,024-leaf privacy subtrees, STARK proving, swap-on-receipt, atomic melts, and HTLC swaps.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Custom / Web / Services</span>
+    <h4>Path B: Direct HTTP/JSON API (<code>scruple-mint-api</code>)</h4>
+    <p>Call guardian <code>/v1/*</code> HTTPS endpoints directly from any language while pairing with <code>scruple-cash-core</code> + <code>scruple-cash-zk</code> (native or WASM) for commitments, nullifiers, <code>scashA...</code> encoding, ML-DSA-65 checks, and STARK proofs.</p>
+  </div>
+</div>
+
+<h3>Path A: Embedding the Rust SDK</h3>
+
+<p>Add the workspace crates to your <code>Cargo.toml</code>:</p>
+
+<pre><code class="language-bash">[dependencies]
+scruple-cash-core = { git = "https://github.com/scruple-money/scruple-mint" }
+scruple-cash-zk = { git = "https://github.com/scruple-money/scruple-mint" }
+scruple-cash-wallet = { git = "https://github.com/scruple-money/scruple-mint" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }</code></pre>
+
+<h4>Initialize, join, deposit, send, receive, and melt</h4>
+
+<pre><code class="language-rust">use std::time::Duration;
+use scruple_cash_core::{MeltSpeed, MeltState, Network};
+use scruple_cash_wallet::Wallet;
+
+// 1. Initialize an encrypted 24-word BIP-39 wallet with a 100 XSL per-federation soft cap
+let (mut wallet, mnemonic_24) = Wallet::init(
+    "./testnet-wallet",
+    Network::Testnet,
+    Some("wallet-passphrase".into()),
+    Some(10_000_000_000),
+)?;
+
+// Or reopen an existing wallet later (enforces active Network match)
+// let mut wallet = Wallet::open("./testnet-wallet", Network::Testnet, Some("wallet-passphrase".into()))?;
+
+// 2. Join a federation (verifies 3M &gt; 2N, federation_id, ML-DSA-65 root sigs; merges all N guardian URLs)
+let info = wallet.join_federation(
+    &["https://g1.testnet.example.com".to_string()],
+    Some(5_000_000_000), // 50 XSL soft cap for this federation
+).await?;
+let fed_id = info.federation_id;
+
+// 3. Deposit L1 XSL -&gt; eCash (zero STARK required)
+let quote = wallet.mint_quote(&amp;fed_id, 200_000).await?;
+println!("Pay {} grains on L1 to {}", quote.amount_grains, quote.address);
+let (minted_note, _resp) = wallet.mint_wait(
+    &amp;fed_id, &amp;quote.quote_id, Duration::from_secs(5), Duration::from_secs(1800),
+).await?;
+
+// 4. Send a portable scashA... bearer note (proves STARK /v1/swap off-thread)
+let send_res = wallet.send(&amp;fed_id, 50_000, "order-1042").await?;
+let token_for_recipient = send_res.token;
+
+// 5. Receive &amp; immediately swap-on-receipt into a fresh receiver-HD note
+let (received_note, _swap) = wallet.receive(&amp;token_for_recipient).await?;
+
+// 6. Melt eCash back to a Bech32m L1 address (Path A clean un-spend on timeout: use_refund_note = false)
+let sub = wallet.melt(&amp;fed_id, "txsl1p...", 50_000, MeltSpeed::Batched, false).await?;
+let status = wallet.poll_melt(&amp;fed_id, &amp;sub.quote.quote_id).await?;
+match status.state {
+    MeltState::Confirmed =&gt; println!("Settled on L1: {:?}", status.l1_txid.map(hex::encode)),
+    MeltState::Refunded  =&gt; println!("Safely refunded with zero lost funds"),
+    _ =&gt; { /* keep polling */ }
+}
+
+// 7. Migrate notes automatically whenever info.trees.retired_trees is non-empty
+let migrated = wallet.migrate_retired_notes(&amp;fed_id).await?;
+
+// 8. Deterministic 24-word seed restore across federations (padded, shuffled, split across guardians)
+let (restored, _summaries) = Wallet::restore_from_mnemonic(
+    "./restored-wallet", Network::Testnet, &amp;mnemonic_24,
+    Some("wallet-passphrase".into()),
+    &amp;["https://g1.testnet.example.com".to_string()],
+    Some(200), // gap limit
+).await?;</code></pre>
+
+<h4>Programmatic cross-federation HTLC swap</h4>
+
+<pre><code class="language-rust">use scruple_cash_wallet::cross_fed_htlc_swap;
+
+// Turnkey orchestrator across Alice (Fed A), Router (Fed A &amp; B), and Bob (Fed B):
+let swap_result = cross_fed_htlc_swap(
+    &amp;mut alice, &amp;mut router, &amp;mut bob,
+    &amp;fed_a_id, &amp;fed_b_id,
+    20_000, // Bob invoice amount on Fed B
+    500,    // Routing fee on Fed A
+    600,    // Fed A locktime offset (MUST exceed Fed B locktime)
+    180,    // Fed B locktime offset
+).await?;</code></pre>
+
+<h3>Path B: Direct HTTP/JSON API (<code>scruple-mint-api</code>)</h3>
+
+<p>All endpoints accept and return JSON with a default body cap of <code>256 KiB</code> (<code>262,144</code> bytes). Per-IP rate-limit classes default to <code>Quote</code> (burst 20, 5/s), <code>SwapOrMelt</code> (burst 15, 5/s), and <code>RestoreOrCheck</code> (burst 30, 10/s).</p>
+
+<table>
+<thead><tr><th>Method &amp; path</th><th>Rate class</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>GET /health</code></td><td>None</td><td>Liveness probe (<code>{"status":"ok"}</code>).</td></tr>
+<tr><td><code>GET /v1/info</code></td><td>None</td><td>Network, <code>federation_id</code>, <code>3M &gt; 2N</code> custody &amp; guardian keys, active/retired trees, fees, limits, L1 policy.</td></tr>
+<tr><td><code>GET /v1/merkle/root/{tree_id}</code></td><td>None</td><td>M-of-N ML-DSA-65 attested root and BFT <code>epoch_timestamp</code> (<code>410 Gone</code> if pruned).</td></tr>
+<tr><td><code>GET /v1/merkle/subtree/{tree_id}/{bucket}</code></td><td>None</td><td><strong>Normative privacy sync:</strong> 1,024-leaf bucket (<code>bucket = leaf_index / 1024</code>) + 18 upper siblings + guardian sigs.</td></tr>
+<tr><td><code>POST /v1/mint/quote/xsl</code></td><td><code>Quote</code></td><td>Create L1 <code>xsl2:</code> deposit quote (<code>{"amount_grains": ...}</code>). Returns <code>503</code> if migrating.</td></tr>
+<tr><td><code>GET /v1/mint/quote/xsl/{quote_id}</code></td><td>None</td><td>Poll deposit state (<code>UNPAID</code>, <code>SEEN_MEMPOOL</code>, <code>PAID</code>, <code>ISSUED</code>, <code>EXPIRED</code>, <code>DOUBLE_SPEND_DETECTED</code>).</td></tr>
+<tr><td><code>POST /v1/mint/xsl</code></td><td><code>Quote</code></td><td>Issue notes for a <code>PAID</code> quote (zero STARK; idempotent on identical retry; <code>402</code> if not yet <code>PAID</code>).</td></tr>
+<tr><td><code>POST /v1/swap</code></td><td><code>SwapOrMelt</code></td><td>Off-lock STARK pre-verify (&le; 64 KB proof cap), spend nullifiers, issue new commitments (idempotent on <code>request_id</code> / <code>nullifiers[0]</code>).</td></tr>
+<tr><td><code>POST /v1/melt/quote/xsl</code></td><td><code>Quote</code></td><td>Validate Bech32m address &amp; <code>amount_grains &ge; 5000</code>, quote L1 fee reserve (<code>speed: "batched" | "immediate"</code>).</td></tr>
+<tr><td><code>POST /v1/melt/xsl</code></td><td><code>SwapOrMelt</code></td><td>Submit STARK melt proof; locks nullifiers as <code>PENDING</code> (never immediately <code>SPENT</code>).</td></tr>
+<tr><td><code>GET /v1/melt/quote/xsl/{quote_id}</code></td><td>None</td><td>Poll melt settlement (<code>PENDING</code>, <code>AWAITING_REFILL</code>, <code>BROADCAST</code>, <code>CONFIRMED</code>, <code>REFUNDED</code>) + <code>l1_txid</code> and leaf indices.</td></tr>
+<tr><td><code>POST /v1/checkstate</code></td><td><code>RestoreOrCheck</code></td><td>Check up to <code>1,024</code> nullifiers (returns <code>UNSPENT</code> / <code>SPENT</code> / <code>PENDING</code> / <code>PRUNED</code>).</td></tr>
+<tr><td><code>POST /v1/restore</code></td><td><code>RestoreOrCheck</code></td><td>Fetch encrypted 56-byte recovery hints for up to <code>256</code> 16-byte <code>hint_tags</code>.</td></tr>
+<tr><td><code>GET /v1/reserves</code></td><td>None</td><td>Public vault reserve accounting view.</td></tr>
+</tbody>
+</table>
+
+<h4>Key wire payloads (<code>POST /v1/swap</code> &amp; <code>POST /v1/melt/xsl</code>)</h4>
+
+<pre><code class="language-json">// POST /v1/swap (also supports cross-tree migration via in_tree_id -&gt; out_tree_id)
+{
+  "request_id": "swap_send_0123456789abcdef01234567",
+  "in_tree_id": 0,
+  "out_tree_id": 0,
+  "anchor_root": "&lt;64-hex attested root&gt;",
+  "nullifiers": ["&lt;64-hex cm-bound nullifier&gt;"],
+  "out_commitments": ["&lt;64-hex change cm&gt;", "&lt;64-hex recipient cm&gt;"],
+  "in_lock_hashes": ["0000000000000000000000000000000000000000000000000000000000000000"],
+  "fee": 1,
+  "bind_digest": "&lt;64-hex&gt;",
+  "stark_proof_b64": "&lt;base64 Winterfell FRI STARK &lt;= 65,536 raw bytes&gt;",
+  "lock_witnesses": [],
+  "recovery_hints": [
+    { "tag": "&lt;32-hex&gt;", "ciphertext": "&lt;112-hex ChaCha20-Poly1305&gt;" }
+  ]
+}</code></pre>
+
+<p>Seed-derived secrets and encrypted recovery hints follow a deterministic BLAKE3 schedule per <code>(federation_id, tree_id, counter)</code>:</p>
+
+<pre><code class="language-text">secret_i     = BLAKE3("scruple-ecash-secret-v1" || master_seed_64 || fed_id_32 || u32_le(tree_id) || u32_le(counter))
+hint_tag_i   = BLAKE3("scruple-ecash-hint-v1"   || 0x02 || secret_i)[0..16]
+hint_key_i   = BLAKE3("scruple-ecash-hint-v1"   || 0x01 || secret_i)
+hint_nonce_i = BLAKE3("scruple-ecash-hint-v1"   || 0x03 || secret_i)[0..12]
+// Plaintext encrypted under ChaCha20-Poly1305: u64_le(amount) || lock_hash_32 (40 B -&gt; 56 B ciphertext)</code></pre>
+
+<h4>Structured error codes &amp; idempotency</h4>
+
+<p>Every gateway error returns <code>{"code": 1001, "detail": "..."}</code>:</p>
+
+<table>
+<thead><tr><th>HTTP</th><th>Code</th><th>Constant</th><th>Wallet action</th></tr></thead>
+<tbody>
+<tr><td><code>400</code></td><td><code>1000</code>&ndash;<code>1006</code></td><td><code>INVALID_REQUEST</code>, <code>STARK_VERIFICATION_FAILED</code>, <code>PROOF_TOO_LARGE</code>, <code>LOCK_VERIFICATION_FAILED</code>, <code>QUOTE_EXPIRED</code>, <code>INVALID_ANCHOR_ROOT</code></td><td>Fix payload/lock, request fresh quote (<code>1005</code>), or refresh subtree &amp; re-prove if anchor rolled past the 4,096-root window (<code>1006</code>).</td></tr>
+<tr><td><code>402</code></td><td><code>2001</code></td><td><code>PAYMENT_REQUIRED</code></td><td>L1 deposit quote is not yet <code>PAID</code>; wait for confirmations and retry <code>/v1/mint/xsl</code>.</td></tr>
+<tr><td><code>404</code></td><td><code>3001</code></td><td><code>NOT_FOUND</code></td><td>Unknown <code>quote_id</code>, <code>tree_id</code>, or <code>leaf_index</code>.</td></tr>
+<tr><td><code>409</code></td><td><code>4001</code>&ndash;<code>4003</code></td><td><code>CONFLICT</code>, <code>NULLIFIER_ALREADY_SPENT</code>, <code>NULLIFIER_PENDING</code></td><td>Idempotency parameter mismatch (<code>4001</code>), double-spend (<code>4002</code>), or note locked in an in-flight melt (<code>4003</code>).</td></tr>
+<tr><td><code>410</code></td><td><code>4010</code></td><td><code>TREE_PRUNED</code></td><td>Referenced retired tree passed <code>sunset_unix</code>.</td></tr>
+<tr><td><code>429</code></td><td><code>4290</code></td><td><code>RATE_LIMITED</code></td><td>Back off or fail over to another guardian gateway.</td></tr>
+<tr><td><code>500</code> / <code>503</code></td><td><code>5000</code>&ndash;<code>5004</code></td><td><code>INTERNAL_ERROR</code>, <code>FEDERATION_MIGRATING</code>, <code>INSUFFICIENT_HOT_LIQUIDITY</code>, <code>CIRCUIT_BREAKER_TRIPPED</code></td><td>Retry idempotently against another guardian, wait for Cold&rarr;Hot refill, or migrate notes off a migrating federation.</td></tr>
+</tbody>
+</table>
+
+<p>All mutating routes (<code>/v1/mint/xsl</code>, <code>/v1/swap</code>, <code>/v1/melt/xsl</code>) are <strong>idempotent</strong> on identical retry (returning the cached <code>200 OK</code> response if an HTTP connection drops mid-flight), while altered parameters for the same <code>request_id</code> or <code>quote_id</code> return <code>409 Conflict</code>.</p>
+
+<h3>Wallet security &amp; privacy checklist</h3>
+
+<p>Before shipping any eCash wallet or payment integration, verify every invariant below:</p>
+
+<ul>
+  <li><strong>Mandatory swap-on-receipt:</strong> Immediately swap every incoming <code>scashA...</code> bearer token into a receiver-HD-derived note with an encrypted recovery hint; clearly warn users if an offline token is un-swapped.</li>
+  <li><strong>Persist before broadcast &amp; monotonic HD counters:</strong> Durably persist HD counter allocations and <code>(request_id, hd_counter)</code> retry records <em>before</em> calling <code>/v1/mint/xsl</code>, <code>/v1/swap</code>, or <code>/v1/melt/xsl</code>. After seed restore, <strong>never reset the HD counter to <code>0</code></strong>&mdash;advance to <code>max(existing_next, max_discovered_counter + 1 + 16)</code> to prevent secret and AEAD nonce reuse.</li>
+  <li><strong>Strict BFT quorum &amp; ML-DSA-65 verification:</strong> Reject any federated mint violating <code>3M &gt; 2N</code>, verify <code>compute_federation_id</code> and <code>info.network == active_network</code>, and verify <code>&ge; M</code> distinct ML-DSA-65 guardian signatures on every root, mint, and swap response.</li>
+  <li><strong>1,024-leaf privacy subtree sync:</strong> Refresh Merkle paths via <code>GET /v1/merkle/subtree/{tree_id}/{leaf_index / 1024}</code> (checking <code>anchor_root</code> against an attested root). Avoid querying single-leaf <code>/v1/merkle/path/{tree_id}/{leaf_index}</code> right before spending from the same IP.</li>
+  <li><strong>Padded, shuffled, split queries:</strong> Pad <code>/v1/checkstate</code> batches with random 32-byte decoys to min <code>32</code> and multiples of <code>32</code>; pad <code>/v1/restore</code> batches with random 16-byte decoys to multiples of <code>64</code>; shuffle and distribute batches across all <code>N</code> guardians.</li>
+  <li><strong>Per-federation caps, failover &amp; migration:</strong> Enforce configurable soft balance caps, store all <code>N</code> guardian URLs for failover, and monitor <code>status == "MIGRATING"</code> and <code>retired_trees[].sunset_unix</code> to migrate notes automatically.</li>
+  <li><strong>Client-side L1 validation:</strong> Verify Bech32m checksums, network HRPs (<code>dxsl</code>/<code>txsl</code>/<code>xsl</code>), and <code>amount_grains &ge; 5,000</code> before requesting melt quotes or generating STARK proofs.</li>
+</ul>
+
+<p>For full Rust SDK examples and canonical byte-level serialization details, see <code>docs/WALLET_INTEGRATION.md</code> in <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a>.</p>
+
+<h2>Under the hood (cryptographic summary)</h2>
+
+<table>
+<thead><tr><th>Component</th><th>Mechanism</th><th>Key properties</th></tr></thead>
+<tbody>
+<tr><td>L1 custody</td><td>SQIsign Round-3 Level 1 <code>xsl2:</code> M-of-N vaults (<code>N &le; 15</code>)</td><td>Tiered Cold Reserve (~90&ndash;95%, air-gapped <code>xslms1:p:</code> QR refills) + capped, rate-limited Hot Payout Pool (~5&ndash;10%) with <code>IsolatedHotSigner</code> circuit breaker.</td></tr>
+<tr><td>BFT quorum</td><td>NIST FIPS-204 ML-DSA-65 + <code>3M &gt; 2N</code></td><td>Sub-millisecond M-of-N epoch root attestations, monotonic BFT <code>epoch_timestamp</code>, and quorum-intersection safety against up to <code>f</code> Byzantine guardians.</td></tr>
+<tr><td>Privacy proofs</td><td>Winterfell FRI STARK (<code>suite_id = 0x01</code>)</td><td>Full in-circuit BLAKE3 AIR over depth-28 trees (<code>2<sup>28</sup></code> notes/tree, 75% auto-rotation): ~1.3&ndash;4.7 s prove, ~1.5&ndash;2.6 ms verify, &le; 64 KB proofs, &ge; 100-bit security.</td></tr>
+<tr><td>Bearer format</td><td><code>scashA...</code> + 4-byte BLAKE3 checksum</td><td>Canonical LEB128 varints, unpadded base64url, ~115&ndash;135 chars per single-note payment token.</td></tr>
+</tbody>
+</table>
+
+<h2>Running a mint (operators)</h2>
+
+<p>Most users and wallet developers interact with existing federations rather than operating their own. If you are testing locally on <code>devnet</code> or helping run a multi-guardian <code>testnet</code> federation, <code>scruple-mint</code> ships both a single-node dev mode and a <code>v0.2</code> multi-server distributed BFT mode:</p>
+
+<h3>Local single-node devnet mint (for wallet development)</h3>
+
+<pre><code class="language-bash">cargo build --release --bin scruple-mint
+
+# 1. Initialize a 1-of-1 devnet mint
+./target/release/scruple-mint \
+  --network devnet --mode single \
+  --data-dir ./devnet-mint --bind 127.0.0.1:3338 \
+  init-federation
+
+# 2. Serve HTTP gateway against a local devnet node
+./target/release/scruple-mint \
+  --network devnet --data-dir ./devnet-mint \
+  --rpc-url http://127.0.0.1:18332 \
+  --rpc-cookie ~/.scruple/devnet/.cookie \
+  --bind 127.0.0.1:3338 \
+  serve</code></pre>
+
+<h3>Multi-server distributed BFT federations (<code>v0.2</code>)</h3>
+
+<p>For 4&ndash;13 independent testnet guardian operators (<code>3-of-4</code>, <code>5-of-7</code>, <code>7-of-10</code>, or <code>9-of-13</code> enforcing <code>3M &gt; 2N</code>), each server connects to its own local Scruple node, holds only its own Hot SQIsign + ML-DSA-65 key (zero Cold seeds online), runs 2-phase ML-DSA-65 BFT consensus over a private WireGuard/Tailscale <code>--peer-bind</code> mesh, and serves clients over HTTPS behind Cloudflare Tunnel, Caddy, Nginx (TLS 1.3 / <code>X25519MLKEM768</code>), or Tor (with <code>--trust-forwarded-for</code> behind a trusted reverse proxy). Follow <code>docs/MULTI_SERVER_FEDERATION.md</code> in <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a> for the full <code>init-guardian</code> &rarr; <code>assemble-federation</code> &rarr; <code>serve</code> ceremony.</p>
+"""

@@ -4,6 +4,7 @@ LEAD = "Post-quantum, CPU-mineable UTXO cryptocurrency."
 
 CONTENT = r"""
 <section class="hero">
+  <p class="page-kicker">Scruple · XSL · ℈</p>
   <h1>Scruple <span class="accent">Documentation</span></h1>
   <p class="lead">A minimalist, post-quantum, CPU-mineable UTXO cryptocurrency written in pure Rust. Run a validating node, solo-mine XSL with RandomX, manage a 24-word SQIsign HD wallet, cosign native <code>xsl2:</code> vaults, and build against the cookie-authenticated JSON-RPC API.</p>
   <div class="hero-actions">
@@ -42,8 +43,8 @@ CONTENT = r"""
   </a>
   <a class="card" href="mining.html">
     <span class="tag">Mine</span>
-    <h3>Solo-mine XSL</h3>
-    <p>RandomX Light or Full-Memory CPU mining with per-block payout rotation and a live hashrate view.</p>
+    <h3>Solo &amp; pool mining</h3>
+    <p>RandomX Light or Full-Memory CPU mining, open <code>scruple-pool-v1</code> pools, LAN rigs, and payout rotation.</p>
   </a>
   <a class="card" href="wallet.html">
     <span class="tag">Use</span>
@@ -55,10 +56,25 @@ CONTENT = r"""
     <h3>Multisig</h3>
     <p>Native M-of-N <code>xsl2:</code> vaults with offline JSON cosigning and threshold finalization.</p>
   </a>
+  <a class="card" href="ecash.html">
+    <span class="tag">eCash</span>
+    <h3>eCash &amp; Wallet SDK</h3>
+    <p>Instant, private <code>scashA...</code> bearer-note payments, 24-word recovery, and SIP-0002 wallet integration.</p>
+  </a>
+  <a class="card" href="scruple-pay.html">
+    <span class="tag">Merchants</span>
+    <h3>ScruplePay</h3>
+    <p>Self-hosted XSL payment processor with hosted checkout, cold/hot wallet modes, webhooks, and MCP.</p>
+  </a>
+  <a class="card" href="electrum.html">
+    <span class="tag">Public RPC</span>
+    <h3>Electrum &amp; Public RPC</h3>
+    <p>Public JSON-RPC 2.0 / WebSocket endpoints at <code>electrum.scruple.money</code> and self-hosted <code>scruple-electrum</code>.</p>
+  </a>
   <a class="card" href="rpc.html">
     <span class="tag">Build</span>
-    <h3>JSON-RPC API</h3>
-    <p>Every node method, request and response schema, authentication, limits, and client examples.</p>
+    <h3>Node JSON-RPC API</h3>
+    <p>Every full-node RPC method, request and response schema, cookie auth, limits, and client examples.</p>
   </a>
 </div>
 
@@ -134,11 +150,14 @@ cargo build --release --workspace
 <tbody>
 <tr><td><a href="getting-started.html">Getting Started</a></td><td>Requirements, build, devnet quickstart, first wallet, GUI launch.</td></tr>
 <tr><td><a href="node.html">Running a Node</a></td><td>Network presets, ports, peer discovery, VPS/LAN setup, pruning, txindex, cookie lifecycle.</td></tr>
-<tr><td><a href="mining.html">Mining</a></td><td>CLI and GUI solo mining, RandomX modes, payout rotation, external miner flow.</td></tr>
-<tr><td><a href="gui.html">Desktop GUI</a></td><td>Tabs, wallet manager, embedded node, miner, send confirmation, coin control, multisig.</td></tr>
+<tr><td><a href="mining.html">Mining</a></td><td>CLI and GUI solo mining, <code>scruple-pool-v1</code> pool mining, multi-rig LAN setup, RandomX modes, payout rotation.</td></tr>
+<tr><td><a href="gui.html">Desktop GUI</a></td><td>Tabs, wallet manager, embedded node, solo/pool miner, send confirmation, coin control, multisig.</td></tr>
 <tr><td><a href="wallet.html">Wallet</a></td><td>HD derivation, recovery, BYOE entropy, encryption, sending, fee bumps, rescan.</td></tr>
 <tr><td><a href="multisig.html">Multisig</a></td><td><code>xsl2:</code> vault derivation, propose/sign/finalize workflow, pending spends.</td></tr>
-<tr><td><a href="rpc.html">JSON-RPC API</a></td><td>Full method reference, auth, envelopes, errors, limits, client examples.</td></tr>
+<tr><td><a href="ecash.html">eCash (Scruple Mint)</a></td><td>Instant private <code>scashA...</code> payments, <code>scruple-cash</code> CLI, Rust SDK &amp; HTTP/JSON wallet integration (SIP-0002).</td></tr>
+<tr><td><a href="scruple-pay.html">ScruplePay</a></td><td>Self-hosted merchant checkout, watch-only &amp; 2FA hot wallets, REST API, HMAC webhooks, MCP server.</td></tr>
+<tr><td><a href="electrum.html">Electrum &amp; Public RPC</a></td><td>Public <code>electrum.scruple.money</code> JSON-RPC 2.0 / WebSocket endpoints and self-hosted <code>scruple-electrum</code> indexer.</td></tr>
+<tr><td><a href="rpc.html">JSON-RPC API</a></td><td>Full node RPC method reference, auth, envelopes, errors, limits, client examples.</td></tr>
 <tr><td><a href="cli.html">CLI Reference</a></td><td>Every command and flag for <code>scruple</code> and <code>scruple-gui</code>.</td></tr>
 <tr><td><a href="protocol.html">Protocol</a></td><td>Consensus constants, wire format, crypto, PoW, LWMA, genesis, transport.</td></tr>
 <tr><td><a href="security.html">Security</a></td><td>Threat model, RPC hardening, backups, lockfiles, pruning caveats.</td></tr>
@@ -157,12 +176,27 @@ cargo build --release --workspace
   <a class="card" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">
     <span class="tag">Explorer</span>
     <h3>explorer.scruple.money</h3>
-    <p>Inspect blocks, transactions, addresses, and the mempool on the live testnet chain.</p>
+    <p>Inspect blocks, transactions, addresses, and the mempool on the live Scruple chain.</p>
+  </a>
+  <a class="card" href="https://pay.scruple.money" target="_blank" rel="noreferrer">
+    <span class="tag">Payments</span>
+    <h3>pay.scruple.money</h3>
+    <p>ScruplePay self-hosted merchant payment processor, hosted checkout, webhooks, and MCP reference.</p>
+  </a>
+  <a class="card" href="electrum.html">
+    <span class="tag">Public RPC</span>
+    <h3>electrum.scruple.money</h3>
+    <p>Public mainnet JSON-RPC 2.0 &amp; WebSocket Electrum endpoints for light wallets, extensions, and apps.</p>
+  </a>
+  <a class="card" href="https://talk.scruple.money" target="_blank" rel="noreferrer">
+    <span class="tag">Forum</span>
+    <h3>talk.scruple.money</h3>
+    <p>Community Nostr relay and web forum gated by 5,000 grains of Scruple.</p>
   </a>
   <a class="card" href="https://github.com/scruple-money" target="_blank" rel="noreferrer">
     <span class="tag">Code</span>
     <h3>GitHub</h3>
-    <p>Source code, releases, and issues for the node, website, explorer, and documentation.</p>
+    <p>Source code, releases, and issues for the node, mint, ScruplePay, Electrum indexer, and docs.</p>
   </a>
 </div>
 

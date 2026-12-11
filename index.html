@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Documentation for Scruple (XSL / ℈): a post-quantum, CPU-mineable UTXO cryptocurrency node, wallet, miner, and JSON-RPC API.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Scruple">
-<meta name="theme-color" content="#070b0e">
+<meta name="theme-color" content="#f3efe4">
 <link rel="canonical" href="https://docs.scruple.money/">
 <meta property="og:site_name" content="Scruple Docs">
 <meta property="og:locale" content="en_US">
@@ -31,50 +31,63 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="site.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://scruple.money/#organization","name":"Scruple","url":"https://scruple.money/","logo":"https://docs.scruple.money/assets/icon-512.png","sameAs":["https://github.com/scruple-money","https://scruple.money/","https://explorer.scruple.money/"]},{"@type":"WebSite","@id":"https://docs.scruple.money/#website","url":"https://docs.scruple.money/","name":"Scruple Docs","description":"Documentation for Scruple (XSL / ℈): a post-quantum, CPU-mineable UTXO cryptocurrency node, wallet, miner, and JSON-RPC API.","publisher":{"@id":"https://scruple.money/#organization"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://scruple.money/#organization","name":"Scruple","url":"https://scruple.money/","logo":"https://docs.scruple.money/assets/icon-512.png","sameAs":["https://github.com/scruple-money","https://scruple.money/","https://explorer.scruple.money/","https://talk.scruple.money"]},{"@type":"WebSite","@id":"https://docs.scruple.money/#website","url":"https://docs.scruple.money/","name":"Scruple Docs","description":"Documentation for Scruple (XSL / ℈): a post-quantum, CPU-mineable UTXO cryptocurrency node, wallet, miner, and JSON-RPC API.","publisher":{"@id":"https://scruple.money/#organization"}}]}</script>
 <script>
 (function () {
   try {
     var t = localStorage.getItem("scruple-docs-theme");
     if (t !== "light" && t !== "dark") {
-      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      t = "light";
     }
     document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#17140d" : "#f3efe4");
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=34dca80b2b">
-<script src="assets/search-index.js?v=c67a7cf996" defer></script>
-<script src="assets/app.js?v=1c634952d4" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=889c797c54">
+<script src="assets/search-index.js?v=5742743cad" defer></script>
+<script src="assets/app.js?v=8ab1acc33f" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="topbar">
-  <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <a class="brand" href="index.html"><span class="sigil">℈</span>Scruple <small>Docs</small></a>
-  <span class="topbar-spacer"></span>
-  <nav class="topbar-links" aria-label="Scruple sites">
-    <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a>
-    <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Explorer <span aria-hidden="true">↗</span></a>
-  </nav>
-  <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span>Search documentation…</span><kbd>/</kbd>
-  </button>
-  <span class="version-pill"><span class="dot"></span>v0.1.0-alpha.1</span>
-  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+  <div class="topbar-inner">
+    <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Scruple Documentation home">
+      <img class="brand-logo logo-light" src="assets/scruple-logo.svg" alt="Scruple" width="128" height="36">
+      <img class="brand-logo logo-dark" src="assets/scruple-logo-dark.svg" alt="Scruple" width="128" height="36">
+      <span class="brand-sub">Docs</span>
+    </a>
+    <nav class="topbar-links" aria-label="Scruple sites">
+      <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noopener noreferrer">Website<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://scruple.money/whitepaper/" target="_blank" rel="noopener noreferrer">Whitepaper<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">Spec<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Explorer<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Forum<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://github.com/scruple-money/awesome-scruple" target="_blank" rel="noopener noreferrer">Directory<span class="ext" aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search docs…</span><kbd>/</kbd>
+      </button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+    </div>
+  </div>
 </header>
 <div class="sidebar-scrim" id="sidebar-scrim"></div>
-<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Scruple Docs</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link active" href="index.html" aria-current="page"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link" href="node.html"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link" href="gui.html"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">07</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">08</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">09</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link" href="security.html"><span class="num">10</span><span>Security</span></a></li><li><a class="nav-link" href="faq.html"><span class="num">11</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p><strong>v0.1.0-alpha.1</strong><br>Mainnet candidate · alpha software</p><p>Back up your 24-word phrase before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noreferrer">Website ↗</a><a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Block explorer ↗</a><a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub ↗</a></p></div></aside>
 <div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Documentation</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link active" href="index.html" aria-current="page"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link" href="node.html"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link" href="gui.html"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li><li><a class="nav-link" href="ecash.html"><span class="num">07</span><span>eCash (Scruple Mint)</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Ecosystem</p><ul class="nav-list"><li><a class="nav-link" href="scruple-pay.html"><span class="num">08</span><span>ScruplePay</span></a></li><li><a class="nav-link" href="electrum.html"><span class="num">09</span><span>Electrum &amp; Public RPC</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">10</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">11</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">12</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link" href="security.html"><span class="num">13</span><span>Security</span></a></li><li><a class="nav-link" href="faq.html"><span class="num">14</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p class="sidebar-ver"><strong>v0.1.0-alpha.1</strong> · Mainnet candidate</p><p>Back up your 24-word recovery phrase offline before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noopener noreferrer">Website <span class="arr" aria-hidden="true">↗</span></a><a href="https://scruple.money/whitepaper/" target="_blank" rel="noopener noreferrer">Whitepaper <span class="arr" aria-hidden="true">↗</span></a><a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">Protocol spec <span class="arr" aria-hidden="true">↗</span></a><a href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr" aria-hidden="true">↗</span></a><a href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Forum <span class="arr" aria-hidden="true">↗</span></a><a href="https://github.com/scruple-money/awesome-scruple" target="_blank" rel="noopener noreferrer">Directory <span class="arr" aria-hidden="true">↗</span></a><a href="https://github.com/scruple-money" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a></p></div></aside>
   <main class="main" id="content">
     <div class="content-wrap">
       <article class="article">
         
         
 <section class="hero">
+  <p class="page-kicker">Scruple · XSL · ℈</p>
   <h1>Scruple <span class="accent">Documentation</span></h1>
   <p class="lead">A minimalist, post-quantum, CPU-mineable UTXO cryptocurrency written in pure Rust. Run a validating node, solo-mine XSL with RandomX, manage a 24-word SQIsign HD wallet, cosign native <code>xsl2:</code> vaults, and build against the cookie-authenticated JSON-RPC API.</p>
   <div class="hero-actions">
@@ -113,8 +126,8 @@
   </a>
   <a class="card" href="mining.html">
     <span class="tag">Mine</span>
-    <h3 id="solo-mine-xsl">Solo-mine XSL</h3>
-    <p>RandomX Light or Full-Memory CPU mining with per-block payout rotation and a live hashrate view.</p>
+    <h3 id="solo-pool-mining">Solo &amp; pool mining</h3>
+    <p>RandomX Light or Full-Memory CPU mining, open <code>scruple-pool-v1</code> pools, LAN rigs, and payout rotation.</p>
   </a>
   <a class="card" href="wallet.html">
     <span class="tag">Use</span>
@@ -126,10 +139,25 @@
     <h3 id="multisig">Multisig</h3>
     <p>Native M-of-N <code>xsl2:</code> vaults with offline JSON cosigning and threshold finalization.</p>
   </a>
+  <a class="card" href="ecash.html">
+    <span class="tag">eCash</span>
+    <h3 id="ecash-wallet-sdk">eCash &amp; Wallet SDK</h3>
+    <p>Instant, private <code>scashA...</code> bearer-note payments, 24-word recovery, and SIP-0002 wallet integration.</p>
+  </a>
+  <a class="card" href="scruple-pay.html">
+    <span class="tag">Merchants</span>
+    <h3 id="scruplepay">ScruplePay</h3>
+    <p>Self-hosted XSL payment processor with hosted checkout, cold/hot wallet modes, webhooks, and MCP.</p>
+  </a>
+  <a class="card" href="electrum.html">
+    <span class="tag">Public RPC</span>
+    <h3 id="electrum-public-rpc">Electrum &amp; Public RPC</h3>
+    <p>Public JSON-RPC 2.0 / WebSocket endpoints at <code>electrum.scruple.money</code> and self-hosted <code>scruple-electrum</code>.</p>
+  </a>
   <a class="card" href="rpc.html">
     <span class="tag">Build</span>
-    <h3 id="json-rpc-api">JSON-RPC API</h3>
-    <p>Every node method, request and response schema, authentication, limits, and client examples.</p>
+    <h3 id="node-json-rpc-api">Node JSON-RPC API</h3>
+    <p>Every full-node RPC method, request and response schema, cookie auth, limits, and client examples.</p>
   </a>
 </div>
 
@@ -203,11 +231,14 @@ cargo build --release --workspace
 <tbody>
 <tr><td><a href="getting-started.html">Getting Started</a></td><td>Requirements, build, devnet quickstart, first wallet, GUI launch.</td></tr>
 <tr><td><a href="node.html">Running a Node</a></td><td>Network presets, ports, peer discovery, VPS/LAN setup, pruning, txindex, cookie lifecycle.</td></tr>
-<tr><td><a href="mining.html">Mining</a></td><td>CLI and GUI solo mining, RandomX modes, payout rotation, external miner flow.</td></tr>
-<tr><td><a href="gui.html">Desktop GUI</a></td><td>Tabs, wallet manager, embedded node, miner, send confirmation, coin control, multisig.</td></tr>
+<tr><td><a href="mining.html">Mining</a></td><td>CLI and GUI solo mining, <code>scruple-pool-v1</code> pool mining, multi-rig LAN setup, RandomX modes, payout rotation.</td></tr>
+<tr><td><a href="gui.html">Desktop GUI</a></td><td>Tabs, wallet manager, embedded node, solo/pool miner, send confirmation, coin control, multisig.</td></tr>
 <tr><td><a href="wallet.html">Wallet</a></td><td>HD derivation, recovery, BYOE entropy, encryption, sending, fee bumps, rescan.</td></tr>
 <tr><td><a href="multisig.html">Multisig</a></td><td><code>xsl2:</code> vault derivation, propose/sign/finalize workflow, pending spends.</td></tr>
-<tr><td><a href="rpc.html">JSON-RPC API</a></td><td>Full method reference, auth, envelopes, errors, limits, client examples.</td></tr>
+<tr><td><a href="ecash.html">eCash (Scruple Mint)</a></td><td>Instant private <code>scashA...</code> payments, <code>scruple-cash</code> CLI, Rust SDK &amp; HTTP/JSON wallet integration (SIP-0002).</td></tr>
+<tr><td><a href="scruple-pay.html">ScruplePay</a></td><td>Self-hosted merchant checkout, watch-only &amp; 2FA hot wallets, REST API, HMAC webhooks, MCP server.</td></tr>
+<tr><td><a href="electrum.html">Electrum &amp; Public RPC</a></td><td>Public <code>electrum.scruple.money</code> JSON-RPC 2.0 / WebSocket endpoints and self-hosted <code>scruple-electrum</code> indexer.</td></tr>
+<tr><td><a href="rpc.html">JSON-RPC API</a></td><td>Full node RPC method reference, auth, envelopes, errors, limits, client examples.</td></tr>
 <tr><td><a href="cli.html">CLI Reference</a></td><td>Every command and flag for <code>scruple</code> and <code>scruple-gui</code>.</td></tr>
 <tr><td><a href="protocol.html">Protocol</a></td><td>Consensus constants, wire format, crypto, PoW, LWMA, genesis, transport.</td></tr>
 <tr><td><a href="security.html">Security</a></td><td>Threat model, RPC hardening, backups, lockfiles, pruning caveats.</td></tr>
@@ -226,12 +257,27 @@ cargo build --release --workspace
   <a class="card" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">
     <span class="tag">Explorer</span>
     <h3 id="explorer-scruple-money">explorer.scruple.money</h3>
-    <p>Inspect blocks, transactions, addresses, and the mempool on the live testnet chain.</p>
+    <p>Inspect blocks, transactions, addresses, and the mempool on the live Scruple chain.</p>
+  </a>
+  <a class="card" href="https://pay.scruple.money" target="_blank" rel="noreferrer">
+    <span class="tag">Payments</span>
+    <h3 id="pay-scruple-money">pay.scruple.money</h3>
+    <p>ScruplePay self-hosted merchant payment processor, hosted checkout, webhooks, and MCP reference.</p>
+  </a>
+  <a class="card" href="electrum.html">
+    <span class="tag">Public RPC</span>
+    <h3 id="electrum-scruple-money">electrum.scruple.money</h3>
+    <p>Public mainnet JSON-RPC 2.0 &amp; WebSocket Electrum endpoints for light wallets, extensions, and apps.</p>
+  </a>
+  <a class="card" href="https://talk.scruple.money" target="_blank" rel="noreferrer">
+    <span class="tag">Forum</span>
+    <h3 id="talk-scruple-money">talk.scruple.money</h3>
+    <p>Community Nostr relay and web forum gated by 5,000 grains of Scruple.</p>
   </a>
   <a class="card" href="https://github.com/scruple-money" target="_blank" rel="noreferrer">
     <span class="tag">Code</span>
     <h3 id="github">GitHub</h3>
-    <p>Source code, releases, and issues for the node, website, explorer, and documentation.</p>
+    <p>Source code, releases, and issues for the node, mint, ScruplePay, Electrum indexer, and docs.</p>
   </a>
 </div>
 
@@ -244,21 +290,64 @@ cargo build --release --workspace
   <li><strong>Not a hosted service.</strong> The node, wallet, miner, and GUI are local binaries; the RPC server is plaintext HTTP and should stay bound to localhost unless you add TLS termination.</li>
 </ul>
 
-        <nav class="page-nav" aria-label="Page navigation"><span></span><a class="next" href="getting-started.html"><span class="dir">Next</span>Getting Started</a></nav>
-        <footer class="doc-footer">
-          <p>Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
-          <p class="doc-footer-links">
-            <a href="https://scruple.money" target="_blank" rel="noreferrer">scruple.money</a>
-            <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">explorer.scruple.money</a>
-            <a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub</a>
-          </p>
-          <p>Scruple is alpha software. Verify commands against <code>--help</code> and the protocol specification before relying on them.</p>
-        </footer>
+        <nav class="page-nav" aria-label="Page navigation"><span></span><a class="next" href="getting-started.html"><span class="dir">Next →</span><span class="page-nav-title">Getting Started</span></a></nav>
+        <div class="doc-colophon">
+          <p class="colophon-meta">Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
+          <p>Scruple is experimental alpha software. Verify commands against <code>--help</code> and the <a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">protocol specification</a> before relying on them.</p>
+        </div>
       </article>
-      <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="depth-2"><a href="#start-here">Start here</a></li><li class="depth-3"><a href="#build-first-node">Build &amp; first node</a></li><li class="depth-3"><a href="#run-a-node">Run a node</a></li><li class="depth-3"><a href="#solo-mine-xsl">Solo-mine XSL</a></li><li class="depth-3"><a href="#wallet">Wallet</a></li><li class="depth-3"><a href="#multisig">Multisig</a></li><li class="depth-3"><a href="#json-rpc-api">JSON-RPC API</a></li><li class="depth-2"><a href="#architecture-at-a-glance">Architecture at a glance</a></li><li class="depth-2"><a href="#quickstart">Quickstart</a></li><li class="depth-2"><a href="#documentation-map">Documentation map</a></li><li class="depth-2"><a href="#scruple-elsewhere">Scruple elsewhere</a></li><li class="depth-3"><a href="#scruple-money">scruple.money</a></li><li class="depth-3"><a href="#explorer-scruple-money">explorer.scruple.money</a></li><li class="depth-3"><a href="#github">GitHub</a></li><li class="depth-2"><a href="#what-scruple-is-not">What Scruple is not</a></li></ul></aside>
+      <aside class="toc" aria-label="On this page"><div class="toc-head"><p class="toc-title">On this page</p><span class="toc-pct" id="toc-pct">0%</span></div><div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div><ul class="toc-list"><li class="depth-2"><a href="#start-here">Start here</a></li><li class="depth-3"><a href="#build-first-node">Build &amp; first node</a></li><li class="depth-3"><a href="#run-a-node">Run a node</a></li><li class="depth-3"><a href="#solo-pool-mining">Solo &amp; pool mining</a></li><li class="depth-3"><a href="#wallet">Wallet</a></li><li class="depth-3"><a href="#multisig">Multisig</a></li><li class="depth-3"><a href="#ecash-wallet-sdk">eCash &amp; Wallet SDK</a></li><li class="depth-3"><a href="#scruplepay">ScruplePay</a></li><li class="depth-3"><a href="#electrum-public-rpc">Electrum &amp; Public RPC</a></li><li class="depth-3"><a href="#node-json-rpc-api">Node JSON-RPC API</a></li><li class="depth-2"><a href="#architecture-at-a-glance">Architecture at a glance</a></li><li class="depth-2"><a href="#quickstart">Quickstart</a></li><li class="depth-2"><a href="#documentation-map">Documentation map</a></li><li class="depth-2"><a href="#scruple-elsewhere">Scruple elsewhere</a></li><li class="depth-3"><a href="#scruple-money">scruple.money</a></li><li class="depth-3"><a href="#explorer-scruple-money">explorer.scruple.money</a></li><li class="depth-3"><a href="#pay-scruple-money">pay.scruple.money</a></li><li class="depth-3"><a href="#electrum-scruple-money">electrum.scruple.money</a></li><li class="depth-3"><a href="#talk-scruple-money">talk.scruple.money</a></li><li class="depth-3"><a href="#github">GitHub</a></li><li class="depth-2"><a href="#what-scruple-is-not">What Scruple is not</a></li></ul><div class="toc-foot"><span>Scruple · XSL · ℈</span><span>v0.1.0-alpha.1</span></div></aside>
     </div>
   </main>
 </div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/scruple-logo-dark.svg" alt="Scruple" width="215" height="60">
+        <p class="footer-tag">CPU-mined · Quantum-safe · Fair launch</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <p class="footer-head">Start &amp; operate</p>
+          <a href="getting-started.html">Getting started</a>
+          <a href="node.html">Running a node</a>
+          <a href="mining.html">CPU mining</a>
+          <a href="gui.html">Desktop GUI</a>
+        </div>
+        <div>
+          <p class="footer-head">Ecosystem &amp; API</p>
+          <a href="ecash.html">eCash (Scruple Mint)</a>
+          <a href="scruple-pay.html">ScruplePay</a>
+          <a href="electrum.html">Electrum &amp; Public RPC</a>
+          <a href="rpc.html">Node JSON-RPC API</a>
+        </div>
+        <div>
+          <p class="footer-head">Technical</p>
+          <a href="https://scruple.money/whitepaper/" target="_blank" rel="noopener noreferrer">Whitepaper <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">Protocol specification <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://scruple.money/scruple-whitepaper.pdf" target="_blank" rel="noopener noreferrer">Whitepaper PDF <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="security.html">Security checklist</a>
+        </div>
+        <div>
+          <p class="footer-head">Network</p>
+          <a href="https://scruple.money" target="_blank" rel="noopener noreferrer">scruple.money <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://pay.scruple.money" target="_blank" rel="noopener noreferrer">ScruplePay <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Forum <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/scruple-money/awesome-scruple" target="_blank" rel="noopener noreferrer">Directory <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/scruple-money" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
+          <p class="footer-stat">Genesis 03 Dec 2026</p>
+          <p class="footer-stat">MIT licensed · Rust</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Scruple. Experimental open-source software, not investment advice.</p>
+      <p class="footer-stack">Node in Rust · Docs in Python</p>
+    </div>
+  </div>
+</footer>
 <div class="search-overlay" id="search-overlay" aria-hidden="true">
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
     <div class="search-field">

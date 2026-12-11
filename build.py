@@ -30,7 +30,14 @@ SITE_NAME = "Scruple Docs"
 VERSION = "v0.1.0-alpha.1"
 DOCS_URL = "https://docs.scruple.money"
 WEBSITE_URL = "https://scruple.money"
+WHITEPAPER_URL = "https://scruple.money/whitepaper/"
+SPEC_URL = "https://scruple.money/spec/"
+WHITEPAPER_PDF_URL = "https://scruple.money/scruple-whitepaper.pdf"
 EXPLORER_URL = "https://explorer.scruple.money"
+PAY_URL = "https://pay.scruple.money"
+ELECTRUM_URL = "https://electrum.scruple.money"
+FORUM_URL = "https://talk.scruple.money"
+DIRECTORY_URL = "https://github.com/scruple-money/awesome-scruple"
 GITHUB_URL = "https://github.com/scruple-money"
 OG_IMAGE_URL = f"{DOCS_URL}/assets/og-image.png"
 OG_IMAGE_ALT = "Scruple Documentation — Guides and references for the post-quantum XSL node, CPU miner, HD SQIsign wallet, multisig vaults, and JSON-RPC API."
@@ -41,6 +48,7 @@ def asset_url(name: str) -> str:
     """Return a cache-busting URL for a generated asset."""
     version = ASSET_VERSIONS.get(name)
     return f"assets/{name}?v={version}" if version else f"assets/{name}"
+
 
 NAV = [
     (
@@ -63,35 +71,51 @@ NAV = [
         [
             ("wallet", "Wallet", "05"),
             ("multisig", "Multisig", "06"),
+            ("ecash", "eCash (Scruple Mint)", "07"),
+        ],
+    ),
+    (
+        "Ecosystem",
+        [
+            ("scruple-pay", "ScruplePay", "08"),
+            ("electrum", "Electrum & Public RPC", "09"),
         ],
     ),
     (
         "Build",
         [
-            ("rpc", "JSON-RPC API", "07"),
-            ("cli", "CLI Reference", "08"),
-            ("protocol", "Protocol", "09"),
+            ("rpc", "JSON-RPC API", "10"),
+            ("cli", "CLI Reference", "11"),
+            ("protocol", "Protocol", "12"),
         ],
     ),
     (
         "Reference",
         [
-            ("security", "Security", "10"),
-            ("faq", "FAQ & Troubleshooting", "11"),
+            ("security", "Security", "13"),
+            ("faq", "FAQ & Troubleshooting", "14"),
         ],
     ),
 ]
 
 ORDER = [slug for _, items in NAV for slug, _, _ in items]
+SLUG_SECTION = {
+    slug: (num, label)
+    for label, items in NAV
+    for slug, _, num in items
+}
 
 PAGE_META = {
     "index": ("Scruple Documentation", "Post-quantum, CPU-mineable UTXO cryptocurrency."),
     "getting-started": ("Getting Started", "Build Scruple and run your first devnet node."),
     "node": ("Running a Node", "Operate a validating Scruple node safely."),
-    "mining": ("Mining", "Solo-mine XSL with RandomX on CPU."),
+    "mining": ("Mining", "Solo-mine or pool-mine XSL with RandomX on CPU."),
     "gui": ("Desktop GUI", "Use the Scruple desktop wallet and embedded node."),
     "wallet": ("Wallet", "Create, recover, and spend from an HD SQIsign wallet."),
     "multisig": ("Multisig", "Native M-of-N xsl2 vaults and offline cosigning."),
+    "ecash": ("eCash (Scruple Mint)", "Instant, private post-quantum eCash payments and wallet integration (SIP-0002)."),
+    "scruple-pay": ("ScruplePay", "Self-hosted payment processor and checkout server for XSL."),
+    "electrum": ("Electrum & Public RPC", "Public electrum.scruple.money endpoints and scruple-electrum indexer."),
     "rpc": ("JSON-RPC API", "Complete reference for the Scruple node RPC."),
     "cli": ("CLI Reference", "Every scruple and scruple-gui command."),
     "protocol": ("Protocol", "Consensus rules, wire format, and cryptography."),
@@ -207,8 +231,17 @@ def render_toc(toc: list[dict]) -> str:
         )
     return (
         '<aside class="toc" aria-label="On this page">'
+        '<div class="toc-head">'
         '<p class="toc-title">On this page</p>'
-        '<ul class="toc-list">' + "".join(items) + "</ul></aside>"
+        '<span class="toc-pct" id="toc-pct">0%</span>'
+        '</div>'
+        '<div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div>'
+        '<ul class="toc-list">' + "".join(items) + '</ul>'
+        '<div class="toc-foot">'
+        '<span>Scruple · XSL · ℈</span>'
+        f'<span>{VERSION}</span>'
+        '</div>'
+        '</aside>'
     )
 
 
@@ -229,18 +262,22 @@ def render_sidebar(current: str) -> str:
         )
     return (
         '<aside class="sidebar" id="sidebar" aria-label="Documentation navigation">'
-        '<div class="sidebar-head"><span>Scruple Docs</span>'
+        '<div class="sidebar-head"><span>Documentation</span>'
         '<button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation">'
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
         '<path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
         + "".join(groups) +
         '<div class="sidebar-foot">'
-        f'<p><strong>{VERSION}</strong><br>Mainnet candidate · alpha software</p>'
-        '<p>Back up your 24-word phrase before receiving funds.</p>'
+        f'<p class="sidebar-ver"><strong>{VERSION}</strong> · Mainnet candidate</p>'
+        '<p>Back up your 24-word recovery phrase offline before receiving funds.</p>'
         '<p class="sidebar-links">'
-        f'<a href="{WEBSITE_URL}" target="_blank" rel="noreferrer">Website ↗</a>'
-        f'<a href="{EXPLORER_URL}" target="_blank" rel="noreferrer">Block explorer ↗</a>'
-        f'<a href="{GITHUB_URL}" target="_blank" rel="noreferrer">GitHub ↗</a>'
+        f'<a href="{WEBSITE_URL}" target="_blank" rel="noopener noreferrer">Website <span class="arr" aria-hidden="true">↗</span></a>'
+        f'<a href="{WHITEPAPER_URL}" target="_blank" rel="noopener noreferrer">Whitepaper <span class="arr" aria-hidden="true">↗</span></a>'
+        f'<a href="{SPEC_URL}" target="_blank" rel="noopener noreferrer">Protocol spec <span class="arr" aria-hidden="true">↗</span></a>'
+        f'<a href="{EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr" aria-hidden="true">↗</span></a>'
+        f'<a href="{FORUM_URL}" target="_blank" rel="noopener noreferrer">Forum <span class="arr" aria-hidden="true">↗</span></a>'
+        f'<a href="{DIRECTORY_URL}" target="_blank" rel="noopener noreferrer">Directory <span class="arr" aria-hidden="true">↗</span></a>'
+        f'<a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>'
         '</p>'
         '</div></aside>'
     )
@@ -253,19 +290,70 @@ def render_page_nav(slug: str) -> str:
     parts = []
     if prev_slug:
         parts.append(
-            f'<a class="prev" href="{prev_slug}.html"><span class="dir">Previous</span>'
-            f'{html.escape(PAGE_META[prev_slug][0])}</a>'
+            f'<a class="prev" href="{prev_slug}.html"><span class="dir">← Previous</span>'
+            f'<span class="page-nav-title">{html.escape(PAGE_META[prev_slug][0])}</span></a>'
         )
     else:
         parts.append("<span></span>")
     if next_slug:
         parts.append(
-            f'<a class="next" href="{next_slug}.html"><span class="dir">Next</span>'
-            f'{html.escape(PAGE_META[next_slug][0])}</a>'
+            f'<a class="next" href="{next_slug}.html"><span class="dir">Next →</span>'
+            f'<span class="page-nav-title">{html.escape(PAGE_META[next_slug][0])}</span></a>'
         )
     else:
         parts.append("<span></span>")
     return '<nav class="page-nav" aria-label="Page navigation">' + "".join(parts) + "</nav>"
+
+
+def render_site_footer() -> str:
+    return f"""<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/scruple-logo-dark.svg" alt="Scruple" width="215" height="60">
+        <p class="footer-tag">CPU-mined · Quantum-safe · Fair launch</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <p class="footer-head">Start &amp; operate</p>
+          <a href="getting-started.html">Getting started</a>
+          <a href="node.html">Running a node</a>
+          <a href="mining.html">CPU mining</a>
+          <a href="gui.html">Desktop GUI</a>
+        </div>
+        <div>
+          <p class="footer-head">Ecosystem &amp; API</p>
+          <a href="ecash.html">eCash (Scruple Mint)</a>
+          <a href="scruple-pay.html">ScruplePay</a>
+          <a href="electrum.html">Electrum &amp; Public RPC</a>
+          <a href="rpc.html">Node JSON-RPC API</a>
+        </div>
+        <div>
+          <p class="footer-head">Technical</p>
+          <a href="{WHITEPAPER_URL}" target="_blank" rel="noopener noreferrer">Whitepaper <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{SPEC_URL}" target="_blank" rel="noopener noreferrer">Protocol specification <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{WHITEPAPER_PDF_URL}" target="_blank" rel="noopener noreferrer">Whitepaper PDF <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="security.html">Security checklist</a>
+        </div>
+        <div>
+          <p class="footer-head">Network</p>
+          <a href="{WEBSITE_URL}" target="_blank" rel="noopener noreferrer">scruple.money <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{PAY_URL}" target="_blank" rel="noopener noreferrer">ScruplePay <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{FORUM_URL}" target="_blank" rel="noopener noreferrer">Forum <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{DIRECTORY_URL}" target="_blank" rel="noopener noreferrer">Directory <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
+          <p class="footer-stat">Genesis 03 Dec 2026</p>
+          <p class="footer-stat">MIT licensed · Rust</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Scruple. Experimental open-source software, not investment advice.</p>
+      <p class="footer-stack">Node in Rust · Docs in Python</p>
+    </div>
+  </div>
+</footer>"""
 
 
 def page_canonical_url(slug: str) -> str:
@@ -279,7 +367,7 @@ def build_json_ld(slug: str, page: dict, canonical_url: str) -> str:
         "name": "Scruple",
         "url": f"{WEBSITE_URL}/",
         "logo": f"{DOCS_URL}/assets/icon-512.png",
-        "sameAs": [GITHUB_URL, f"{WEBSITE_URL}/", f"{EXPLORER_URL}/"],
+        "sameAs": [GITHUB_URL, f"{WEBSITE_URL}/", f"{EXPLORER_URL}/", FORUM_URL],
     }
     if slug == "index":
         payload = {
@@ -345,13 +433,16 @@ def layout(slug: str, page: dict) -> str:
     if slug == "index":
         header_block = ""
     else:
+        sec_num, sec_group = SLUG_SECTION[slug]
         header_block = (
-            f'<p class="page-kicker">{html.escape(title)}</p>'
+            '<header class="page-head">'
+            f'<p class="page-kicker">{sec_num} / {html.escape(sec_group)}</p>'
             f'<h1>{html.escape(title)}</h1>'
             f'<p class="page-lead">{lead}</p>'
+            '</header>'
         )
     return f"""<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -359,7 +450,7 @@ def layout(slug: str, page: dict) -> str:
 <meta name="description" content="{html.escape(description)}">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Scruple">
-<meta name="theme-color" content="#070b0e">
+<meta name="theme-color" content="#f3efe4">
 <link rel="canonical" href="{html.escape(canonical_url)}">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:locale" content="en_US">
@@ -389,9 +480,11 @@ def layout(slug: str, page: dict) -> str:
   try {{
     var t = localStorage.getItem("scruple-docs-theme");
     if (t !== "light" && t !== "dark") {{
-      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      t = "light";
     }}
     document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#17140d" : "#f3efe4");
   }} catch (e) {{}}
 }})();
 </script>
@@ -402,45 +495,51 @@ def layout(slug: str, page: dict) -> str:
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="topbar">
-  <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <a class="brand" href="index.html"><span class="sigil">℈</span>Scruple <small>Docs</small></a>
-  <span class="topbar-spacer"></span>
-  <nav class="topbar-links" aria-label="Scruple sites">
-    <a class="topbar-link" href="{WEBSITE_URL}" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a>
-    <a class="topbar-link" href="{EXPLORER_URL}" target="_blank" rel="noreferrer">Explorer <span aria-hidden="true">↗</span></a>
-  </nav>
-  <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span>Search documentation…</span><kbd>/</kbd>
-  </button>
-  <span class="version-pill"><span class="dot"></span>{VERSION}</span>
-  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+  <div class="topbar-inner">
+    <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Scruple Documentation home">
+      <img class="brand-logo logo-light" src="assets/scruple-logo.svg" alt="Scruple" width="128" height="36">
+      <img class="brand-logo logo-dark" src="assets/scruple-logo-dark.svg" alt="Scruple" width="128" height="36">
+      <span class="brand-sub">Docs</span>
+    </a>
+    <nav class="topbar-links" aria-label="Scruple sites">
+      <a class="topbar-link" href="{WEBSITE_URL}" target="_blank" rel="noopener noreferrer">Website<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="{WHITEPAPER_URL}" target="_blank" rel="noopener noreferrer">Whitepaper<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="{SPEC_URL}" target="_blank" rel="noopener noreferrer">Spec<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="{EXPLORER_URL}" target="_blank" rel="noopener noreferrer">Explorer<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="{FORUM_URL}" target="_blank" rel="noopener noreferrer">Forum<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="{DIRECTORY_URL}" target="_blank" rel="noopener noreferrer">Directory<span class="ext" aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search docs…</span><kbd>/</kbd>
+      </button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+    </div>
+  </div>
 </header>
 <div class="sidebar-scrim" id="sidebar-scrim"></div>
-{render_sidebar(slug)}
 <div class="layout">
+  {render_sidebar(slug)}
   <main class="main" id="content">
     <div class="content-wrap">
       <article class="article">
         {header_block}
         {content}
         {render_page_nav(slug)}
-        <footer class="doc-footer">
-          <p>{SITE_NAME} · {VERSION} · Mainnet candidate</p>
-          <p class="doc-footer-links">
-            <a href="{WEBSITE_URL}" target="_blank" rel="noreferrer">scruple.money</a>
-            <a href="{EXPLORER_URL}" target="_blank" rel="noreferrer">explorer.scruple.money</a>
-            <a href="{GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
-          </p>
-          <p>Scruple is alpha software. Verify commands against <code>--help</code> and the protocol specification before relying on them.</p>
-        </footer>
+        <div class="doc-colophon">
+          <p class="colophon-meta">{SITE_NAME} · {VERSION} · Mainnet candidate</p>
+          <p>Scruple is experimental alpha software. Verify commands against <code>--help</code> and the <a href="{SPEC_URL}" target="_blank" rel="noopener noreferrer">protocol specification</a> before relying on them.</p>
+        </div>
       </article>
       {toc_html}
     </div>
   </main>
 </div>
+{render_site_footer()}
 <div class="search-overlay" id="search-overlay" aria-hidden="true">
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
     <div class="search-field">
@@ -522,12 +621,12 @@ def main() -> None:
         "description": "Documentation for Scruple (XSL / ℈): node, RandomX miner, HD SQIsign wallet, multisig, and JSON-RPC API.",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#070b0e",
-        "theme_color": "#070b0e",
+        "background_color": "#f3efe4",
+        "theme_color": "#f3efe4",
         "icons": [
             {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
-            {"src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+            {"src": "assets/scruple-icon.svg", "sizes": "any", "type": "image/svg+xml"},
         ],
     }
     (ROOT / "site.webmanifest").write_text(

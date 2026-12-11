@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="description" content="Answers and fixes for common Scruple problems: RPC 401s, txindex and pruning conflicts, wallet locks and passphrases, immature coinbase, missing balances, mining issues, multisig errors, and GUI startup.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Scruple">
-<meta name="theme-color" content="#070b0e">
+<meta name="theme-color" content="#f3efe4">
 <link rel="canonical" href="https://docs.scruple.money/faq.html">
 <meta property="og:site_name" content="Scruple Docs">
 <meta property="og:locale" content="en_US">
@@ -37,42 +37,54 @@
   try {
     var t = localStorage.getItem("scruple-docs-theme");
     if (t !== "light" && t !== "dark") {
-      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      t = "light";
     }
     document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#17140d" : "#f3efe4");
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="assets/style.css?v=34dca80b2b">
-<script src="assets/search-index.js?v=c67a7cf996" defer></script>
-<script src="assets/app.js?v=1c634952d4" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=889c797c54">
+<script src="assets/search-index.js?v=5742743cad" defer></script>
+<script src="assets/app.js?v=8ab1acc33f" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="topbar">
-  <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <a class="brand" href="index.html"><span class="sigil">℈</span>Scruple <small>Docs</small></a>
-  <span class="topbar-spacer"></span>
-  <nav class="topbar-links" aria-label="Scruple sites">
-    <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a>
-    <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Explorer <span aria-hidden="true">↗</span></a>
-  </nav>
-  <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span>Search documentation…</span><kbd>/</kbd>
-  </button>
-  <span class="version-pill"><span class="dot"></span>v0.1.0-alpha.1</span>
-  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+  <div class="topbar-inner">
+    <button class="icon-btn hamburger" id="nav-open" type="button" aria-label="Open navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a class="brand" href="index.html" aria-label="Scruple Documentation home">
+      <img class="brand-logo logo-light" src="assets/scruple-logo.svg" alt="Scruple" width="128" height="36">
+      <img class="brand-logo logo-dark" src="assets/scruple-logo-dark.svg" alt="Scruple" width="128" height="36">
+      <span class="brand-sub">Docs</span>
+    </a>
+    <nav class="topbar-links" aria-label="Scruple sites">
+      <a class="topbar-link" href="https://scruple.money" target="_blank" rel="noopener noreferrer">Website<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://scruple.money/whitepaper/" target="_blank" rel="noopener noreferrer">Whitepaper<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">Spec<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Explorer<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Forum<span class="ext" aria-hidden="true">↗</span></a>
+      <a class="topbar-link" href="https://github.com/scruple-money/awesome-scruple" target="_blank" rel="noopener noreferrer">Directory<span class="ext" aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="search-trigger" id="search-trigger" type="button" aria-label="Search documentation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search docs…</span><kbd>/</kbd>
+      </button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
+    </div>
+  </div>
 </header>
 <div class="sidebar-scrim" id="sidebar-scrim"></div>
-<aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Scruple Docs</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link" href="index.html"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link" href="node.html"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link" href="gui.html"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">07</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">08</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">09</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link" href="security.html"><span class="num">10</span><span>Security</span></a></li><li><a class="nav-link active" href="faq.html" aria-current="page"><span class="num">11</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p><strong>v0.1.0-alpha.1</strong><br>Mainnet candidate · alpha software</p><p>Back up your 24-word phrase before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noreferrer">Website ↗</a><a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">Block explorer ↗</a><a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub ↗</a></p></div></aside>
 <div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation"><div class="sidebar-head"><span>Documentation</span><button class="icon-btn close-btn" id="nav-close" type="button" aria-label="Close navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-group"><p class="nav-label">Start</p><ul class="nav-list"><li><a class="nav-link" href="index.html"><span class="num">00</span><span>Overview</span></a></li><li><a class="nav-link" href="getting-started.html"><span class="num">01</span><span>Getting Started</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Operate</p><ul class="nav-list"><li><a class="nav-link" href="node.html"><span class="num">02</span><span>Running a Node</span></a></li><li><a class="nav-link" href="mining.html"><span class="num">03</span><span>Mining</span></a></li><li><a class="nav-link" href="gui.html"><span class="num">04</span><span>Desktop GUI</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Use</p><ul class="nav-list"><li><a class="nav-link" href="wallet.html"><span class="num">05</span><span>Wallet</span></a></li><li><a class="nav-link" href="multisig.html"><span class="num">06</span><span>Multisig</span></a></li><li><a class="nav-link" href="ecash.html"><span class="num">07</span><span>eCash (Scruple Mint)</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Ecosystem</p><ul class="nav-list"><li><a class="nav-link" href="scruple-pay.html"><span class="num">08</span><span>ScruplePay</span></a></li><li><a class="nav-link" href="electrum.html"><span class="num">09</span><span>Electrum &amp; Public RPC</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Build</p><ul class="nav-list"><li><a class="nav-link" href="rpc.html"><span class="num">10</span><span>JSON-RPC API</span></a></li><li><a class="nav-link" href="cli.html"><span class="num">11</span><span>CLI Reference</span></a></li><li><a class="nav-link" href="protocol.html"><span class="num">12</span><span>Protocol</span></a></li></ul></div><div class="nav-group"><p class="nav-label">Reference</p><ul class="nav-list"><li><a class="nav-link" href="security.html"><span class="num">13</span><span>Security</span></a></li><li><a class="nav-link active" href="faq.html" aria-current="page"><span class="num">14</span><span>FAQ &amp; Troubleshooting</span></a></li></ul></div><div class="sidebar-foot"><p class="sidebar-ver"><strong>v0.1.0-alpha.1</strong> · Mainnet candidate</p><p>Back up your 24-word recovery phrase offline before receiving funds.</p><p class="sidebar-links"><a href="https://scruple.money" target="_blank" rel="noopener noreferrer">Website <span class="arr" aria-hidden="true">↗</span></a><a href="https://scruple.money/whitepaper/" target="_blank" rel="noopener noreferrer">Whitepaper <span class="arr" aria-hidden="true">↗</span></a><a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">Protocol spec <span class="arr" aria-hidden="true">↗</span></a><a href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr" aria-hidden="true">↗</span></a><a href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Forum <span class="arr" aria-hidden="true">↗</span></a><a href="https://github.com/scruple-money/awesome-scruple" target="_blank" rel="noopener noreferrer">Directory <span class="arr" aria-hidden="true">↗</span></a><a href="https://github.com/scruple-money" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a></p></div></aside>
   <main class="main" id="content">
     <div class="content-wrap">
       <article class="article">
-        <p class="page-kicker">FAQ &amp; Troubleshooting</p><h1>FAQ &amp; Troubleshooting</h1><p class="page-lead">Fast answers for the errors and operational problems you are most likely to hit.</p>
+        <header class="page-head"><p class="page-kicker">14 / Reference</p><h1>FAQ &amp; Troubleshooting</h1><p class="page-lead">Fast answers for the errors and operational problems you are most likely to hit.</p></header>
         
 <div class="callout note">
   <span class="callout-title">Start with the exact error</span>
@@ -477,21 +489,64 @@ RUST_BACKTRACE=1 scruple &lt;command&gt;</code></pre>
   <li>Do not share secrets. A support helper never needs your 24-word phrase or wallet passphrase.</li>
 </ul>
 
-        <nav class="page-nav" aria-label="Page navigation"><a class="prev" href="security.html"><span class="dir">Previous</span>Security</a><span></span></nav>
-        <footer class="doc-footer">
-          <p>Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
-          <p class="doc-footer-links">
-            <a href="https://scruple.money" target="_blank" rel="noreferrer">scruple.money</a>
-            <a href="https://explorer.scruple.money" target="_blank" rel="noreferrer">explorer.scruple.money</a>
-            <a href="https://github.com/scruple-money" target="_blank" rel="noreferrer">GitHub</a>
-          </p>
-          <p>Scruple is alpha software. Verify commands against <code>--help</code> and the protocol specification before relying on them.</p>
-        </footer>
+        <nav class="page-nav" aria-label="Page navigation"><a class="prev" href="security.html"><span class="dir">← Previous</span><span class="page-nav-title">Security</span></a><span></span></nav>
+        <div class="doc-colophon">
+          <p class="colophon-meta">Scruple Docs · v0.1.0-alpha.1 · Mainnet candidate</p>
+          <p>Scruple is experimental alpha software. Verify commands against <code>--help</code> and the <a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">protocol specification</a> before relying on them.</p>
+        </div>
       </article>
-      <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul class="toc-list"><li class="depth-2"><a href="#quick-diagnosis">Quick diagnosis</a></li><li class="depth-2"><a href="#node-startup-and-sync">Node startup and sync</a></li><li class="depth-3"><a href="#the-node-exits-immediately-or-cannot-bind-a-port">The node exits immediately or cannot bind a port</a></li><li class="depth-3"><a href="#genesis-hash-mismatch-database-has-expected">genesis hash mismatch: database has ..., expected ...</a></li><li class="depth-3"><a href="#the-node-has-no-peers-or-stays-at-height-0">The node has no peers or stays at height 0</a></li><li class="depth-3"><a href="#clock-skew-warnings-keeps-increasing">clock_skew_warnings keeps increasing</a></li><li class="depth-3"><a href="#the-node-uses-too-much-disk">The node uses too much disk</a></li><li class="depth-3"><a href="#prune-is-too-small">--prune ... is too small</a></li><li class="depth-3"><a href="#txindex-cannot-be-combined-with-prune">--txindex cannot be combined with --prune</a></li><li class="depth-2"><a href="#rpc-problems">RPC problems</a></li><li class="depth-3"><a href="#401-unauthorized-unauthorized-missing-or-invalid-rpc-cookie">401 Unauthorized / unauthorized: missing or invalid RPC cookie</a></li><li class="depth-3"><a href="#405-method-not-allowed">405 Method Not Allowed</a></li><li class="depth-3"><a href="#413-payload-too-large">413 Payload Too Large</a></li><li class="depth-3"><a href="#params-must-be-a-json-object">&#x27;params&#x27; must be a JSON object</a></li><li class="depth-3"><a href="#transaction-not-found-in-mempool">transaction not found in mempool</a></li><li class="depth-3"><a href="#the-rpc-call-times-out-during-mine">The RPC call times out during mine</a></li><li class="depth-3"><a href="#connection-refused-from-a-cli-command">connection refused from a CLI command</a></li><li class="depth-2"><a href="#wallet-problems">Wallet problems</a></li><li class="depth-3"><a href="#wallet-is-encrypted-passphrase-required">wallet is encrypted; passphrase required</a></li><li class="depth-3"><a href="#decryption-failed-wrong-passphrase-or-corrupted-wallet-file">decryption failed (wrong passphrase or corrupted wallet file)</a></li><li class="depth-3"><a href="#wallet-file-is-already-open-in-another-process">wallet file ... is already open in another process</a></li><li class="depth-3"><a href="#wallet-file-already-exists-refusing-to-overwrite-it">wallet file ... already exists; refusing to overwrite it</a></li><li class="depth-3"><a href="#the-balance-is-zero-or-history-is-missing">The balance is zero or history is missing</a></li><li class="depth-3"><a href="#balance-shows-immature">Balance shows immature</a></li><li class="depth-3"><a href="#insufficient-spendable-funds-or-insufficient-mature-funds">insufficient spendable funds or insufficient mature funds</a></li><li class="depth-3"><a href="#send-amount-is-below-dust-floor-5000">send amount ... is below dust floor 5000</a></li><li class="depth-3"><a href="#the-transaction-is-stuck-unconfirmed">The transaction is stuck unconfirmed</a></li><li class="depth-3"><a href="#address-checksum-or-network-errors">Address checksum or network errors</a></li><li class="depth-3"><a href="#the-wallet-cannot-derive-the-next-address">The wallet cannot derive the next address</a></li><li class="depth-2"><a href="#mining-problems">Mining problems</a></li><li class="depth-3"><a href="#mining-runs-but-finds-no-blocks">Mining runs but finds no blocks</a></li><li class="depth-3"><a href="#the-miner-stops-or-restarts-repeatedly">The miner stops or restarts repeatedly</a></li><li class="depth-3"><a href="#mined-coins-do-not-appear-in-the-balance">Mined coins do not appear in the balance</a></li><li class="depth-3"><a href="#full-memory-mode-is-slow-to-start">Full-memory mode is slow to start</a></li><li class="depth-2"><a href="#multisig-problems">Multisig problems</a></li><li class="depth-3"><a href="#the-derived-vault-address-differs-between-cosigners">The derived vault address differs between cosigners</a></li><li class="depth-3"><a href="#invalid-multisig-parameters">invalid multisig parameters</a></li><li class="depth-3"><a href="#no-matching-cosigner-key-or-a-signature-is-not-added">no matching cosigner key or a signature is not added</a></li><li class="depth-3"><a href="#the-vault-spend-says-not-enough-signatures">The vault spend says not enough signatures</a></li><li class="depth-3"><a href="#selected-vault-coin-height-tx-index-out-index-is-immature">selected vault coin {height}:{tx_index}:{out_index} is immature</a></li><li class="depth-3"><a href="#the-proposal-refuses-a-utxo-because-it-is-pending">The proposal refuses a UTXO because it is pending</a></li><li class="depth-2"><a href="#gui-problems">GUI problems</a></li><li class="depth-3"><a href="#the-gui-does-not-start-on-a-server">The GUI does not start on a server</a></li><li class="depth-3"><a href="#the-wallet-manager-is-empty">The wallet manager is empty</a></li><li class="depth-3"><a href="#a-wallet-will-not-open-in-the-gui">A wallet will not open in the GUI</a></li><li class="depth-3"><a href="#tabs-show-no-activity-or-balances">Tabs show no activity or balances</a></li><li class="depth-2"><a href="#security-and-operations">Security and operations</a></li><li class="depth-3"><a href="#i-exposed-rpc-to-the-internet-what-now">I exposed RPC to the internet. What now?</a></li><li class="depth-3"><a href="#i-leaked-my-recovery-phrase">I leaked my recovery phrase</a></li><li class="depth-3"><a href="#can-i-delete-the-data-directory-to-save-space">Can I delete the data directory to save space?</a></li><li class="depth-3"><a href="#how-do-i-report-a-bug">How do I report a bug?</a></li><li class="depth-2"><a href="#still-stuck">Still stuck?</a></li></ul></aside>
+      <aside class="toc" aria-label="On this page"><div class="toc-head"><p class="toc-title">On this page</p><span class="toc-pct" id="toc-pct">0%</span></div><div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div><ul class="toc-list"><li class="depth-2"><a href="#quick-diagnosis">Quick diagnosis</a></li><li class="depth-2"><a href="#node-startup-and-sync">Node startup and sync</a></li><li class="depth-3"><a href="#the-node-exits-immediately-or-cannot-bind-a-port">The node exits immediately or cannot bind a port</a></li><li class="depth-3"><a href="#genesis-hash-mismatch-database-has-expected">genesis hash mismatch: database has ..., expected ...</a></li><li class="depth-3"><a href="#the-node-has-no-peers-or-stays-at-height-0">The node has no peers or stays at height 0</a></li><li class="depth-3"><a href="#clock-skew-warnings-keeps-increasing">clock_skew_warnings keeps increasing</a></li><li class="depth-3"><a href="#the-node-uses-too-much-disk">The node uses too much disk</a></li><li class="depth-3"><a href="#prune-is-too-small">--prune ... is too small</a></li><li class="depth-3"><a href="#txindex-cannot-be-combined-with-prune">--txindex cannot be combined with --prune</a></li><li class="depth-2"><a href="#rpc-problems">RPC problems</a></li><li class="depth-3"><a href="#401-unauthorized-unauthorized-missing-or-invalid-rpc-cookie">401 Unauthorized / unauthorized: missing or invalid RPC cookie</a></li><li class="depth-3"><a href="#405-method-not-allowed">405 Method Not Allowed</a></li><li class="depth-3"><a href="#413-payload-too-large">413 Payload Too Large</a></li><li class="depth-3"><a href="#params-must-be-a-json-object">&#x27;params&#x27; must be a JSON object</a></li><li class="depth-3"><a href="#transaction-not-found-in-mempool">transaction not found in mempool</a></li><li class="depth-3"><a href="#the-rpc-call-times-out-during-mine">The RPC call times out during mine</a></li><li class="depth-3"><a href="#connection-refused-from-a-cli-command">connection refused from a CLI command</a></li><li class="depth-2"><a href="#wallet-problems">Wallet problems</a></li><li class="depth-3"><a href="#wallet-is-encrypted-passphrase-required">wallet is encrypted; passphrase required</a></li><li class="depth-3"><a href="#decryption-failed-wrong-passphrase-or-corrupted-wallet-file">decryption failed (wrong passphrase or corrupted wallet file)</a></li><li class="depth-3"><a href="#wallet-file-is-already-open-in-another-process">wallet file ... is already open in another process</a></li><li class="depth-3"><a href="#wallet-file-already-exists-refusing-to-overwrite-it">wallet file ... already exists; refusing to overwrite it</a></li><li class="depth-3"><a href="#the-balance-is-zero-or-history-is-missing">The balance is zero or history is missing</a></li><li class="depth-3"><a href="#balance-shows-immature">Balance shows immature</a></li><li class="depth-3"><a href="#insufficient-spendable-funds-or-insufficient-mature-funds">insufficient spendable funds or insufficient mature funds</a></li><li class="depth-3"><a href="#send-amount-is-below-dust-floor-5000">send amount ... is below dust floor 5000</a></li><li class="depth-3"><a href="#the-transaction-is-stuck-unconfirmed">The transaction is stuck unconfirmed</a></li><li class="depth-3"><a href="#address-checksum-or-network-errors">Address checksum or network errors</a></li><li class="depth-3"><a href="#the-wallet-cannot-derive-the-next-address">The wallet cannot derive the next address</a></li><li class="depth-2"><a href="#mining-problems">Mining problems</a></li><li class="depth-3"><a href="#mining-runs-but-finds-no-blocks">Mining runs but finds no blocks</a></li><li class="depth-3"><a href="#the-miner-stops-or-restarts-repeatedly">The miner stops or restarts repeatedly</a></li><li class="depth-3"><a href="#mined-coins-do-not-appear-in-the-balance">Mined coins do not appear in the balance</a></li><li class="depth-3"><a href="#full-memory-mode-is-slow-to-start">Full-memory mode is slow to start</a></li><li class="depth-2"><a href="#multisig-problems">Multisig problems</a></li><li class="depth-3"><a href="#the-derived-vault-address-differs-between-cosigners">The derived vault address differs between cosigners</a></li><li class="depth-3"><a href="#invalid-multisig-parameters">invalid multisig parameters</a></li><li class="depth-3"><a href="#no-matching-cosigner-key-or-a-signature-is-not-added">no matching cosigner key or a signature is not added</a></li><li class="depth-3"><a href="#the-vault-spend-says-not-enough-signatures">The vault spend says not enough signatures</a></li><li class="depth-3"><a href="#selected-vault-coin-height-tx-index-out-index-is-immature">selected vault coin {height}:{tx_index}:{out_index} is immature</a></li><li class="depth-3"><a href="#the-proposal-refuses-a-utxo-because-it-is-pending">The proposal refuses a UTXO because it is pending</a></li><li class="depth-2"><a href="#gui-problems">GUI problems</a></li><li class="depth-3"><a href="#the-gui-does-not-start-on-a-server">The GUI does not start on a server</a></li><li class="depth-3"><a href="#the-wallet-manager-is-empty">The wallet manager is empty</a></li><li class="depth-3"><a href="#a-wallet-will-not-open-in-the-gui">A wallet will not open in the GUI</a></li><li class="depth-3"><a href="#tabs-show-no-activity-or-balances">Tabs show no activity or balances</a></li><li class="depth-2"><a href="#security-and-operations">Security and operations</a></li><li class="depth-3"><a href="#i-exposed-rpc-to-the-internet-what-now">I exposed RPC to the internet. What now?</a></li><li class="depth-3"><a href="#i-leaked-my-recovery-phrase">I leaked my recovery phrase</a></li><li class="depth-3"><a href="#can-i-delete-the-data-directory-to-save-space">Can I delete the data directory to save space?</a></li><li class="depth-3"><a href="#how-do-i-report-a-bug">How do I report a bug?</a></li><li class="depth-2"><a href="#still-stuck">Still stuck?</a></li></ul><div class="toc-foot"><span>Scruple · XSL · ℈</span><span>v0.1.0-alpha.1</span></div></aside>
     </div>
   </main>
 </div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/scruple-logo-dark.svg" alt="Scruple" width="215" height="60">
+        <p class="footer-tag">CPU-mined · Quantum-safe · Fair launch</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <p class="footer-head">Start &amp; operate</p>
+          <a href="getting-started.html">Getting started</a>
+          <a href="node.html">Running a node</a>
+          <a href="mining.html">CPU mining</a>
+          <a href="gui.html">Desktop GUI</a>
+        </div>
+        <div>
+          <p class="footer-head">Ecosystem &amp; API</p>
+          <a href="ecash.html">eCash (Scruple Mint)</a>
+          <a href="scruple-pay.html">ScruplePay</a>
+          <a href="electrum.html">Electrum &amp; Public RPC</a>
+          <a href="rpc.html">Node JSON-RPC API</a>
+        </div>
+        <div>
+          <p class="footer-head">Technical</p>
+          <a href="https://scruple.money/whitepaper/" target="_blank" rel="noopener noreferrer">Whitepaper <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">Protocol specification <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://scruple.money/scruple-whitepaper.pdf" target="_blank" rel="noopener noreferrer">Whitepaper PDF <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="security.html">Security checklist</a>
+        </div>
+        <div>
+          <p class="footer-head">Network</p>
+          <a href="https://scruple.money" target="_blank" rel="noopener noreferrer">scruple.money <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://explorer.scruple.money" target="_blank" rel="noopener noreferrer">Block explorer <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://pay.scruple.money" target="_blank" rel="noopener noreferrer">ScruplePay <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://talk.scruple.money" target="_blank" rel="noopener noreferrer">Forum <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/scruple-money/awesome-scruple" target="_blank" rel="noopener noreferrer">Directory <span class="arr" aria-hidden="true">↗</span></a>
+          <a href="https://github.com/scruple-money" target="_blank" rel="noopener noreferrer">GitHub <span class="arr" aria-hidden="true">↗</span></a>
+          <p class="footer-stat">Genesis 03 Dec 2026</p>
+          <p class="footer-stat">MIT licensed · Rust</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Scruple. Experimental open-source software, not investment advice.</p>
+      <p class="footer-stack">Node in Rust · Docs in Python</p>
+    </div>
+  </div>
+</footer>
 <div class="search-overlay" id="search-overlay" aria-hidden="true">
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">
     <div class="search-field">

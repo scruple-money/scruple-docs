@@ -23,6 +23,7 @@ scruple-gui [OPTIONS]</code></pre>
 <thead><tr><th>Variable</th><th>Used by</th><th>Purpose</th></tr></thead>
 <tbody>
 <tr><td><code>SCRUPLE_PASSPHRASE</code></td><td>Wallet, send, mine, multisig sign</td><td>Non-interactive wallet passphrase. Preferred over <code>--passphrase</code>.</td></tr>
+<tr><td><code>SCRUPLE_RPC_TOKEN</code></td><td>Node, GUI, and RPC client commands</td><td>Persistent RPC authentication token (32&ndash;512 ASCII chars) for LAN/headless setups.</td></tr>
 </tbody>
 </table>
 
@@ -207,6 +208,7 @@ scruple-gui [OPTIONS]</code></pre>
 <tr><td><code>--prune &lt;N&gt;</code></td><td>none</td><td>Keep the most recent N full blocks (minimum 288).</td></tr>
 <tr><td><code>--txindex</code></td><td>off</td><td>Persistent confirmed-tx index. Mutually exclusive with <code>--prune</code>.</td></tr>
 <tr><td><code>--rpc-cookie &lt;PATH&gt;</code></td><td>none</td><td>Mirror the RPC cookie to an extra path.</td></tr>
+<tr><td><code>--rpc-token &lt;TOKEN|PATH&gt;</code></td><td>none</td><td>Use a persistent RPC token (or file path) instead of rotating random cookies per restart.</td></tr>
 </tbody>
 </table>
 
@@ -237,20 +239,22 @@ scruple-gui [OPTIONS]</code></pre>
 
 <h2>scruple mine</h2>
 
-<p>Mine RandomX blocks on a running node. See <a href="mining.html">Mining</a> for behaviour and payout rotation.</p>
+<p>Mine RandomX blocks on a running node or connected to a <code>scruple-pool-v1</code> mining pool. See <a href="mining.html">Mining</a> for solo, LAN, and pool workflows.</p>
 
 <table>
 <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td><code>--network &lt;NETWORK&gt;</code></td><td>none</td><td>Resolve the default RPC port.</td></tr>
-<tr><td><code>--rpc &lt;ADDR&gt;</code></td><td><code>127.0.0.1:18332</code></td><td>Node RPC address.</td></tr>
-<tr><td><code>--data-dir &lt;PATH&gt;</code></td><td><code>./data</code></td><td>Reads <code>.cookie</code>.</td></tr>
-<tr><td><code>--cookie &lt;HEX|PATH&gt;</code></td><td>none</td><td>Explicit cookie token or file path.</td></tr>
-<tr><td><code>--wallet &lt;PATH&gt;</code></td><td>none</td><td>Mine to the wallet's next unused receive address and rotate per block.</td></tr>
+<tr><td><code>--network &lt;NETWORK&gt;</code></td><td>none</td><td>Resolve the default RPC port and validate pool network matching.</td></tr>
+<tr><td><code>--pool &lt;URL&gt;</code></td><td>none</td><td>Connect to an external <code>scruple-pool-v1</code> WebSocket pool (<code>wss://</code> or <code>ws://</code>) instead of local node RPC.</td></tr>
+<tr><td><code>--worker &lt;NAME&gt;</code></td><td><code>default</code></td><td>Worker name reported to the mining pool when <code>--pool</code> is enabled.</td></tr>
+<tr><td><code>--rpc &lt;ADDR&gt;</code></td><td><code>127.0.0.1:18332</code></td><td>Node RPC address (ignored in <code>--pool</code> mode).</td></tr>
+<tr><td><code>--data-dir &lt;PATH&gt;</code></td><td><code>./data</code></td><td>Reads <code>.cookie</code> in solo mode.</td></tr>
+<tr><td><code>--cookie &lt;HEX|PATH&gt;</code></td><td>none</td><td>Explicit cookie/token or file path (alias: <code>--rpc-cookie</code>; also checks <code>$SCRUPLE_RPC_TOKEN</code>).</td></tr>
+<tr><td><code>--wallet &lt;PATH&gt;</code></td><td>none</td><td>Mine to the wallet's next unused receive address (rotates per block in solo mode).</td></tr>
 <tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Wallet passphrase. Discouraged.</td></tr>
-<tr><td><code>--to &lt;ADDR&gt;</code></td><td>none</td><td>Explicit reward address; overrides <code>--wallet</code>, no rotation.</td></tr>
-<tr><td><code>--blocks &lt;N&gt;</code></td><td>1</td><td>Blocks to mine; in continuous mode, an optional cap.</td></tr>
-<tr><td><code>--continuous</code></td><td>off</td><td>Long-lived miner with 2-second tip watcher and Ctrl-C shutdown.</td></tr>
+<tr><td><code>--to &lt;ADDR&gt;</code></td><td>none</td><td>Explicit reward address (alias: <code>--address</code>); overrides <code>--wallet</code>, no rotation.</td></tr>
+<tr><td><code>--blocks &lt;N&gt;</code></td><td>1</td><td>Blocks to mine in solo mode (optional cap in <code>--continuous</code>). Conflicts with <code>--pool</code>.</td></tr>
+<tr><td><code>--continuous</code></td><td>off</td><td>Long-lived solo miner with 2-second tip watcher and Ctrl-C shutdown.</td></tr>
 <tr><td><code>--threads &lt;N&gt;</code></td><td>1</td><td>RandomX worker threads.</td></tr>
 <tr><td><code>--full-mem</code></td><td>off</td><td>RandomX Full-Memory mode (~2 GB dataset).</td></tr>
 </tbody>
@@ -336,6 +340,7 @@ scruple-gui [OPTIONS]</code></pre>
 <tr><td><code>--prune &lt;N&gt;</code></td><td>none</td><td>Keep the most recent N full blocks (minimum 288).</td></tr>
 <tr><td><code>--txindex</code></td><td>off</td><td>Persistent tx index. Mutually exclusive with <code>--prune</code>.</td></tr>
 <tr><td><code>--rpc-cookie &lt;PATH&gt;</code></td><td>none</td><td>Mirror the RPC cookie to an extra path.</td></tr>
+<tr><td><code>--rpc-token &lt;TOKEN|PATH&gt;</code></td><td>none</td><td>Use a persistent RPC token (or file path) instead of rotating random cookies per restart.</td></tr>
 </tbody>
 </table>
 

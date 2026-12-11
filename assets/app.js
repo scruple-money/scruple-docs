@@ -1,4 +1,4 @@
-/* Scruple documentation site — navigation, search, copy buttons, theme. */
+/* Scruple documentation site — navigation, search, copy buttons, theme, TOC progress. */
 (function () {
   "use strict";
 
@@ -10,9 +10,13 @@
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
     try { localStorage.setItem(STORAGE_THEME, theme); } catch (e) {}
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#17140d" : "#f3efe4");
+    }
     var btn = document.getElementById("theme-toggle");
     if (btn) {
-      btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("aria-label", theme === "dark" ? "Switch to parchment light theme" : "Switch to dark ink theme");
       btn.innerHTML = theme === "dark" ? sunIcon() : moonIcon();
     }
   }
@@ -22,7 +26,7 @@
       var v = localStorage.getItem(STORAGE_THEME);
       if (v === "light" || v === "dark") return v;
     } catch (e) {}
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    return "light";
   }
 
   function sunIcon() {
@@ -87,7 +91,9 @@
       if (m) lang = m[1];
       var head = document.createElement("div");
       head.className = "code-head";
-      head.innerHTML = '<span class="lang">' + (lang || "text") + '</span>';
+      head.innerHTML =
+        '<span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>' +
+        '<span class="lang">' + (lang || "text") + '</span>';
       var btn = document.createElement("button");
       btn.className = "copy-btn";
       btn.type = "button";
@@ -105,9 +111,9 @@
   function copyText(text, btn) {
     function done() {
       var old = btn.textContent;
-      btn.textContent = "Copied";
+      btn.textContent = "Copied ✓";
       btn.classList.add("copied");
-      setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1400);
+      setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
@@ -141,7 +147,7 @@
     h.appendChild(a);
   });
 
-  /* ------------------------------------------------------------ toc scrollspy */
+  /* ------------------------------------------------------------ toc scrollspy & progress */
 
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-list a"));
   if (tocLinks.length && "IntersectionObserver" in window) {
@@ -160,6 +166,24 @@
       });
     }, { rootMargin: "-15% 0px -70% 0px", threshold: 0.01 });
     targets.forEach(function (t) { observer.observe(t); });
+  }
+
+  var tocProgress = document.getElementById("toc-progress");
+  var tocPct = document.getElementById("toc-pct");
+  var articleEl = document.querySelector(".article");
+  if (tocProgress && tocPct && articleEl) {
+    var updateProgress = function () {
+      var rect = articleEl.getBoundingClientRect();
+      var start = rect.top + window.scrollY - 120;
+      var end = start + articleEl.scrollHeight - window.innerHeight;
+      var pct = end <= start ? 100 : ((window.scrollY - start) / (end - start)) * 100;
+      pct = Math.min(100, Math.max(0, pct));
+      tocProgress.style.width = pct + "%";
+      tocPct.textContent = Math.round(pct) + "%";
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
   }
 
   /* ------------------------------------------------------------ search */

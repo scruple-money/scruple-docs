@@ -5,7 +5,12 @@ LEAD = "A complete reference for the Scruple node's cookie-authenticated HTTP JS
 CONTENT = r"""
 <div class="callout note">
   <span class="callout-title">Custom JSON-RPC, not JSON-RPC 2.0</span>
-  <p>Scruple uses a small custom envelope: <code>{"method":"...","params":{...}}</code> in, <code>{"ok":true,"result":...}</code> or <code>{"ok":false,"error":"..."}</code> out. There is no <code>jsonrpc</code> field and no request <code>id</code>. Every method takes a JSON object (or <code>null</code>) as <code>params</code>, never a positional array.</p>
+  <p>Scruple's full node uses a small custom envelope: <code>{"method":"...","params":{...}}</code> in, <code>{"ok":true,"result":...}</code> or <code>{"ok":false,"error":"..."}</code> out. There is no <code>jsonrpc</code> field and no request <code>id</code>. Every method takes a JSON object (or <code>null</code>) as <code>params</code>, never a positional array.</p>
+</div>
+
+<div class="callout tip">
+  <span class="callout-title">Looking for a public JSON-RPC 2.0 / WebSocket endpoint?</span>
+  <p>The full-node RPC below is cookie-authenticated plaintext HTTP intended for localhost or private LANs. For public light-wallet queries, WebSocket subscriptions, or browser extensions without running a node, use <a href="electrum.html">Electrum &amp; Public RPC</a> at <code>https://electrum.scruple.money/</code> and <code>wss://electrum.scruple.money/ws</code>.</p>
 </div>
 
 <h2>Transport</h2>
@@ -33,7 +38,7 @@ CONTENT = r"""
 <pre><code class="language-http">X-Scruple-Cookie: &lt;64-hex-token&gt;
 Authorization: Basic &lt;base64("__cookie__:&lt;64-hex-token&gt;")&gt;</code></pre>
 
-<p>The token is generated from 32 random bytes on every node startup and written to <code>&lt;data-dir&gt;/.cookie</code> with mode <code>0600</code>. An optional <code>--rpc-cookie &lt;PATH&gt;</code> mirror is written with the same mode. The node uses constant-time comparison.</p>
+<p>The token is generated from 32 random bytes on every node startup and written to <code>&lt;data-dir&gt;/.cookie</code> with mode <code>0600</code>. An optional <code>--rpc-cookie &lt;PATH&gt;</code> mirror is written with the same mode. For multi-rig LAN setups or long-lived services that need a stable secret across node restarts, start the node with <code>--rpc-token &lt;TOKEN_OR_FILE&gt;</code> (or set <code>SCRUPLE_RPC_TOKEN</code>, 32&ndash;512 printable ASCII characters). The node uses constant-time comparison.</p>
 
 <div class="callout warn">
   <span class="callout-title">The cookie rotates on every restart</span>
