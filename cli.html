@@ -46,7 +46,7 @@
 })();
 </script>
 <link rel="stylesheet" href="assets/style.css?v=889c797c54">
-<script src="assets/search-index.js?v=18aaaa1088" defer></script>
+<script src="assets/search-index.js?v=caf830f5ec" defer></script>
 <script src="assets/app.js?v=8ab1acc33f" defer></script>
 </head>
 <body>
@@ -201,7 +201,7 @@ scruple-gui [OPTIONS]</code></pre>
 
 <h3 id="wallet-import-subseed">wallet import-subseed</h3>
 
-<p>Create or recover an isolated SIP-0003 sub-seed wallet from a checksummed 105-character <code>xslsubA...</code> envelope (aliases: <code>from-subseed</code>, <code>from-sub-seed</code>). Reads from stdin/echo-disabled prompt by default and refuses to overwrite an existing wallet file.</p><div class="table-wrap"><table>
+<p>Create or recover an isolated SIP-0003 sub-seed wallet from a checksummed 105-character <code>xslsubA...</code> envelope (aliases: <code>from-subseed</code>, <code>from-sub-seed</code>). Reads from stdin/echo-disabled prompt by default and refuses to overwrite an existing wallet file. Imported sub-seed wallets work natively with both L1 commands and <code>scruple ecash</code> (no 24-word mnemonic required).</p><div class="table-wrap"><table>
 <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>--subseed &lt;TOKEN&gt;</code></td><td>stdin / prompt</td><td>SIP-0003 <code>xslsubA...</code> envelope. Omit or pass <code>-</code> to read from stdin/prompt; passing inline emits a warning.</td></tr>

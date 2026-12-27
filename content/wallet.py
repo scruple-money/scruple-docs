@@ -136,11 +136,11 @@ CONTENT = r"""
   --rpc 127.0.0.1:18332 \
   --wallet ./agent-slot-1.json</code></pre>
 
-<p>In Rust integrations using the <code>scruple</code> crate, call primary-only <code>Wallet::derive_sub_seed_token(&amp;self, index)</code> to provision an <code>xslsubA...</code> envelope, <code>Wallet::from_sub_seed(token, gap_limit)</code> to construct an isolated sub-wallet, and <code>is_sub_seed()</code> / <code>subseed_index()</code> to inspect wallet isolation state.</p>
+<p>In Rust integrations using the <code>scruple</code> crate, call primary-only <code>Wallet::derive_sub_seed_token(&amp;self, index)</code> to provision an <code>xslsubA...</code> envelope, <code>Wallet::from_sub_seed(token, gap_limit)</code> to construct an isolated sub-wallet, and <code>Wallet::sub_seed_token()</code> / <code>is_sub_seed()</code> / <code>subseed_index()</code> to inspect wallet isolation state. Both the <code>scruple ecash</code> CLI and the desktop GUI (<code>scruple-gui</code> / <code>EcashSession</code>) natively support SIP-0003 sub-seed wallets, opening the eCash sidecar directly via <code>CashWallet::from_sub_seed</code> with <code>sub_seed_64</code> (no 24-word mnemonic required; exposing <code>EcashSession::is_sub_seed()</code> and <code>subseed_index()</code>).</p>
 
 <div class="callout warn">
   <span class="callout-title">Restore vs. extra device (SIP-0003 &sect;3.5)</span>
-  <p>A wallet app cannot reliably detect whether a 24-word mnemonic is already live on another device. Only import your raw 24-word phrase when <strong>restoring a lost, wiped, or retired primary device</strong>. To set up an <strong>extra device, companion app, or server daemon</strong> alongside your primary wallet, always provision a fresh sequential <code>xslsubA...</code> sub-seed from the primary wallet instead of reusing the 24 words or picking a slot index yourself.</p>
+  <p>A wallet app cannot reliably detect whether a 24-word mnemonic is already live on another device. Only import your raw 24-word phrase when <strong>restoring a lost, wiped, or retired primary device</strong>&mdash;and after restoring a primary wallet, explicitly confirm the starting <code>subseed_index</code> (e.g., <code>scruple-cash confirm-subseed-index --next-index &lt;N&gt;</code>) before allocating new sequential sub-seed slots so live sub-wallets on other devices never collide. To set up an <strong>extra device, companion app, or server daemon</strong> alongside your primary wallet, always provision a fresh sequential <code>xslsubA...</code> sub-seed from the primary wallet instead of reusing the 24 words or picking a slot index yourself.</p>
 </div>
 
 <h2>Wallet lock</h2>

@@ -134,7 +134,7 @@ scruple-gui [OPTIONS]</code></pre>
 
 <h3>wallet import-subseed</h3>
 
-<p>Create or recover an isolated SIP-0003 sub-seed wallet from a checksummed 105-character <code>xslsubA...</code> envelope (aliases: <code>from-subseed</code>, <code>from-sub-seed</code>). Reads from stdin/echo-disabled prompt by default and refuses to overwrite an existing wallet file.</p>
+<p>Create or recover an isolated SIP-0003 sub-seed wallet from a checksummed 105-character <code>xslsubA...</code> envelope (aliases: <code>from-subseed</code>, <code>from-sub-seed</code>). Reads from stdin/echo-disabled prompt by default and refuses to overwrite an existing wallet file. Imported sub-seed wallets work natively with both L1 commands and <code>scruple ecash</code> (no 24-word mnemonic required).</p>
 
 <table>
 <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>

@@ -176,7 +176,13 @@ cargo build --release --bin scruple-cash
   | ./target/release/scruple-cash --network testnet --wallet-dir ./agent-1 \
       init-subseed --subseed-stdin --soft-cap 1000000000
 
-# 2. List provisioned slots on the primary wallet, or mark a slot RETIRED / COMPROMISED
+# 1b. After restoring/importing a primary wallet from existing 24 words, confirm the starting
+#     slot index before sequential `derive-subseed` so live sub-wallets never collide:
+./target/release/scruple-cash --network testnet --wallet-dir ./restored-primary \
+  confirm-subseed-index --next-index 3
+
+# 2. List slots or transition status monotonically (ACTIVE -&gt; RETIRED -&gt; COMPROMISED;
+#    explicit `derive-subseed --index N` also records ACTIVE metadata &amp; advances next_subseed_index)
 ./target/release/scruple-cash --network testnet --wallet-dir ./primary subseeds
 ./target/release/scruple-cash --network testnet --wallet-dir ./primary \
   subseeds --mark-compromised 1 --label "rotated"
@@ -185,14 +191,14 @@ cargo build --release --bin scruple-cash
 ./target/release/scruple-cash --network testnet --wallet-dir ./agent-1-restored \
   restore-subseed --subseed-stdin --federations https://g1.testnet.example.com
 
-# 4. Or recover slot 1 directly from the master 24 words (never persists the 24 words on disk)
+# 4. Or sweep any slot &gt;= 1 (even RETIRED/COMPROMISED) from the master 24 words (never persisted)
 ./target/release/scruple-cash --network testnet --wallet-dir ./agent-1-recovered \
   restore --mnemonic "word1 word2 ... word24" --subseed-index 1 \
   --federations https://g1.testnet.example.com</code></pre>
 
 <div class="callout warn">
-  <span class="callout-title">Primary-only allocation &amp; restore vs. extra device (SIP-0003 &sect;3.5)</span>
-  <p>Only the primary wallet holding the master 24-word mnemonic allocates <code>subseed_index</code> slots sequentially from <code>1</code>; sub-seed wallets never persist the master phrase and refuse nested sub-seed derivation. When importing a 24-word mnemonic into any wallet app, treat it strictly as a <strong>restore of a replaced primary device</strong>&mdash;for an <strong>extra device or companion app</strong>, always provision and import a fresh <code>xslsubA...</code> envelope from the primary wallet rather than reusing the 24 words or self-selecting a slot index.</p>
+  <span class="callout-title">Primary-only allocation, restore guard &amp; slot monotonicity (SIP-0003 &sect;3.5)</span>
+  <p>Only the primary wallet holding the master 24-word mnemonic allocates <code>subseed_index</code> slots sequentially from <code>1</code>; sub-seed wallets never persist the master phrase and refuse nested sub-seed derivation. Because <code>next_subseed_index</code> and slot metadata live only in local state, primary wallets imported or restored from existing 24 words (<code>from_mnemonic</code> / <code>restore</code>) refuse sequential provisioning until you explicitly confirm the starting slot index via <code>confirm-subseed-index --next-index &lt;N&gt;</code>. Explicit-index derivation (<code>derive-subseed --index &lt;N&gt;</code>) records <code>ACTIVE</code> metadata and advances <code>next_subseed_index</code> monotonically; once a slot is marked <code>RETIRED</code> or <code>COMPROMISED</code>, it can never be reactivated (<code>COMPROMISED</code> is permanent, though targeted sweep via <code>restore --subseed-index &lt;N&gt;</code> still works). When importing a 24-word mnemonic into any wallet app, treat it strictly as a <strong>restore of a replaced primary device</strong>&mdash;for an <strong>extra device or companion app</strong>, always provision and import a fresh <code>xslsubA...</code> envelope from the primary wallet.</p>
 </div>
 
 <h3>11. Seedless bearer receive while locked (Prepared Receive Secrets)</h3>
@@ -215,7 +221,7 @@ cargo build --release --bin scruple-cash
 ./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
   import-prepared --prepared-dir ./prepared-store</code></pre>
 
-<p>Prepared receive enforces six normative SIP-0002 &sect;3.6 / &sect;8.6 invariants: (1) <strong>plain bearer <code>scashA...</code> only</strong> (P2PK/HTLC locks require SQIsign signing keys; mint quotes require HD claim keys), (2) <strong>explicit <code>(federation_id, tree_id, counter, secret_i)</code> binding</strong> that prompts unlock cleanly if <code>active_tree_id</code> rotated or the pool is empty, (3) a <strong>bounded refillable reservation pool</strong> (<code>&lt;= 32</code>, strictly below <code>DEFAULT_RESTORE_GAP_LIMIT = 200</code>) so unused slots never create restore gaps, (4) a <strong>pinned verified <code>FederationInfo</code> snapshot</strong> (never auto-joining untrusted <code>token.gateway_url</code>), (5) <strong>single-use consumption + pre-swap WAL</strong> keyed on <code>(fed_id, in_tree_id, nf0)</code> persisted before proving/<code>POST /v1/swap</code> so crashes retry idempotently and stale refreshes never resurrect spent counters, and (6) <strong>cryptographically verified unlock import</strong> (re-deriving <code>secret_i</code>, verifying ML-DSA-65 attestations + Merkle inclusion, advancing counters monotonically, and reconciling <code>ReclaimedBySelf</code> outbox records).</p>
+<p>Prepared receive enforces six normative SIP-0002 &sect;3.6 / &sect;8.6 invariants: (1) <strong>plain bearer <code>scashA...</code> only</strong> (P2PK/HTLC locks require SQIsign signing keys; mint quotes require HD claim keys), (2) <strong>explicit <code>(federation_id, tree_id, counter, secret_i)</code> binding</strong> that prompts unlock cleanly if <code>active_tree_id</code> rotated or the pool is empty, (3) a <strong>bounded refillable reservation pool</strong> (<code>&lt;= 32</code>, strictly below <code>DEFAULT_RESTORE_GAP_LIMIT = 200</code>) so unused slots never create restore gaps, (4) a <strong>pinned verified <code>FederationInfo</code> snapshot</strong> (never auto-joining untrusted <code>token.gateway_url</code>), (5) <strong>single-use consumption, spent-token pre-check &amp; self-recoverable pre-swap WAL</strong>&mdash;<code>PreparedReceiveStore::receive</code> pre-checks padded quorum <code>/v1/checkstate</code> before burning a pool slot (so already-spent/pending/pruned tokens fail immediately without consuming a secret), and persists the incoming token in the pre-swap WAL keyed on <code>(fed_id, in_tree_id, nf0)</code> before proving/<code>POST /v1/swap</code> so interrupted receives self-recover idempotently across restarts without resurrecting spent counters, and (6) <strong>cryptographically verified unlock import</strong>&mdash;re-deriving both <code>secret_i</code> and <code>expected_request_id</code>, verifying ML-DSA-65 attestations + Merkle inclusion, advancing counters monotonically, and <strong>never</strong> mutating existing local notes or Sent Token Outbox entries from unauthenticated <code>receipt.input_nullifiers</code> without quorum-agreed padded <code>/v1/checkstate</code> confirmation (transitioning matching <code>Unclaimed</code> outbox entries to <code>ReclaimedBySelf</code> only when quorum confirms <code>Spent</code>/<code>Pruned</code>).</p>
 
 <div class="callout danger">
   <span class="callout-title">Post-import bearer secret exposure (SIP-0002 &sect;3.6 / &sect;8.6)</span>
@@ -357,29 +363,37 @@ let swap_result = cross_fed_htlc_swap(
 <pre><code class="language-rust">use scruple_cash_core::Network;
 use scruple_cash_wallet::{PreparedReceiveStore, SubSeedSlotStatus, Wallet};
 
-// --- SIP-0003: provision &amp; open an isolated sub-seed wallet ---
+// --- SIP-0003: restored/imported primary wallets gate provisioning until confirmed ---
+if !primary.is_subseed_allocation_confirmed() {
+    primary.confirm_next_subseed_index(1)?; // or max_known_slot + 1
+}
 let (slot_idx, xslsub_token) = primary.provision_next_sub_seed(Some("agent-1".into()))?;
-// Or derive a specific slot without mutating slot metadata: primary.derive_sub_seed_token(1)?
+// Explicit `derive_sub_seed_token(&amp;mut self, 1)` records Active metadata, advances
+// next_subseed_index monotonically, and refuses Retired/Compromised slots.
 let mut sub_wallet = Wallet::from_sub_seed(
     "./agent-1-wallet", Network::Testnet, xslsub_token.as_str(),
     Some("agent-passphrase".into()), Some(1_000_000_000),
 )?;
-// Recovery: Wallet::restore_from_sub_seed(...) or Wallet::restore_sub_seed_from_mnemonic(..., slot_idx, ...)
-// Compromise tracking: primary.set_sub_seed_status(slot_idx, SubSeedSlotStatus::Compromised, Some("rotated".into()))?;
+// Monotonic status (Active -&gt; Retired -&gt; Compromised; Compromised is permanent;
+// Wallet::restore_sub_seed_from_mnemonic still sweeps any slot &gt;= 1):
+primary.set_sub_seed_status(slot_idx, SubSeedSlotStatus::Compromised, Some("rotated".into()))?;
 
-// --- SIP-0002 &sect;3.6: prepare secrets while unlocked, receive while locked, import on unlock ---
+// --- SIP-0002 &sect;3.6: prepare while unlocked, receive while locked, import on unlock ---
 let bundle = primary.prepare_receive_secrets(&amp;fed_id, 8)?; // 1..=32 refillable pool
 let mut receiver = PreparedReceiveStore::open_or_create(
     "./prepared-store", Network::Testnet, Some("non-biometric-passphrase".into()),
 )?;
 receiver.store_bundle(bundle)?;
 
-// While main wallet is locked: swap plain bearer scashA... immediately (no seed required)
+// While locked: pre-checks padded quorum /v1/checkstate (spent tokens don't burn a slot)
+// and persists the incoming token in the pre-swap WAL (restart recovery: recover_pending()):
 let receipt = receiver.receive(&amp;incoming_scasha_token).await?;
+let _recovered = receiver.recover_pending().await?;
 
-// On next unlock: cryptographically verify &amp; import pending receipts, acknowledge, and refill
+// On unlock (async): re-derives secret_i &amp; expected_request_id, verifies ML-DSA-65 + Merkle,
+// and requires quorum padded /v1/checkstate before mutating matching Unclaimed outbox entries:
 let pending = receiver.pending_receipts();
-let _imported = primary.import_prepared_receives(&amp;pending)?; // or import_prepared_receive(&amp;receipt)
+let _imported = primary.import_prepared_receives(&amp;pending).await?; // or import_prepared_receive(&amp;receipt).await
 let ack_ids: Vec&lt;String&gt; = pending.iter().map(|r| r.id.clone()).collect();
 receiver.acknowledge_imported(&amp;ack_ids)?;
 receiver.store_bundle(primary.prepare_receive_secrets(&amp;fed_id, 8)?)?;</code></pre>
@@ -391,24 +405,29 @@ receiver.store_bundle(primary.prepare_receive_secrets(&amp;fed_id, 8)?)?;</code>
 <pre><code class="language-kotlin">import money.scruple.ecash.*
 import money.scruple.ecash.android.ScrupleAndroidWallet
 
-// 1. SIP-0003: provision from a primary wallet (or offline via ScrupleSubSeed.deriveFromMnemonic)
-val slot = primaryWallet.provisionNextSubSeed(label = "tablet") // or deriveSubSeedToken(1L)
+// 1. SIP-0003: confirm starting slot index on restored/imported primary wallets first:
+if (!primaryWallet.isSubSeedAllocationConfirmed()) {
+    primaryWallet.confirmNextSubSeedIndex(1L) // or maxKnownSlot + 1
+}
+// deriveSubSeedToken(1L) also records ACTIVE metadata, advances next_subseed_index, and refuses
+// RETIRED/COMPROMISED slots (setSubSeedStatus is strictly monotonic; COMPROMISED is permanent):
+val slot = primaryWallet.provisionNextSubSeed(label = "tablet")
 val info = ScrupleSubSeed.inspect(slot.token) // validates checksum/version without exposing raw seed
 val subWallet = ScrupleAndroidWallet.fromSubSeed(context, ScrupleNetwork.TESTNET, slot.token, "tablet")
 // Recovery: ScrupleWallet.restoreFromSubSeed(...) / ScrupleAndroidWallet.restoreSubSeedFromMnemonic(...)
 
-// 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (biometric-locked Android apps):
-//    openPreparedReceiver uses an isolated directory and separate non-biometric Keystore key.
+// 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (isolated directory + non-biometric Keystore key):
 val receiver: ScruplePreparedReceiver = ScrupleAndroidWallet.openPreparedReceiver(
     context, ScrupleNetwork.TESTNET,
 )
 receiver.storeBundle(primaryWallet.prepareReceiveSecrets(targetCount = 8))
 
-// While main wallet is locked: swap plain bearer scashA... without prompting biometrics.
-// Throws ScrupleError.UnlockRequired (LOCKED_TOKEN, TREE_ROTATED, POOL_EXHAUSTED) when unlock is needed.
+// While locked: pre-checks quorum /v1/checkstate (spent tokens don't burn a slot), persists token
+// in pre-swap WAL (restart recovery: receiver.recoverPending()), and swaps plain bearer scashA....
+// Throws ScrupleError.UnlockRequired (LOCKED_TOKEN, TREE_ROTATED, POOL_EXHAUSTED) when needed.
 val receipt = receiver.receive(incomingToken)
 
-// On unlock: verify secret derivation, ML-DSA-65 quorum &amp; Merkle inclusion, import, and refill:
+// On unlock: verifies secret, expected_request_id, ML-DSA-65 + Merkle &amp; quorum /v1/checkstate outbox:
 primaryWallet.importFromPreparedReceiver(receiver)
 receiver.storeBundle(primaryWallet.prepareReceiveSecrets(targetCount = 8))</code></pre>
 
@@ -424,6 +443,7 @@ receiver.storeBundle(primaryWallet.prepareReceiveSecrets(targetCount = 8))</code
   decodeSubSeedToken,
   deriveSubSeed,
   encodeSubSeedToken,
+  preparedWalKey,
   receiveWithPrepared,
   validateSubSeedToken,
 } from '@scruple/sdk';
@@ -433,16 +453,20 @@ const subSeedHex = await deriveSubSeed(masterSeedHex, 1); // rejects index 0
 const token = await encodeSubSeedToken(1, subSeedHex);    // 105-char xslsubA...
 const ok = await validateSubSeedToken(token);
 const decoded = await decodeSubSeedToken(token);
-// Or directly from an existing primary wallet: const token = await primary.deriveSubSeedToken(1);
 const subWallet = await ScrupleWallet.fromSubSeed(token, { network: 'testnet', provider, storage });
-// Also available individually: OnChainWallet.fromSubSeed(...) and EcashWallet.fromSubSeed(...)
+// Also: OnChainWallet.fromSubSeed(...), EcashWallet.fromSubSeed(...), primary.deriveSubSeedToken(1)
 
-// 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (MAX_PREPARED_RECEIVE_SECRETS = 32):
+// 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (MAX_PREPARED_RECEIVE_SECRETS = 32; in-process mutex per
+//    StorageAdapter+key; pre-swap WAL persists redacted tokenStr for restart recovery):
 const bundle = await primary.prepareReceiveSecrets(federationId, 8);
 const vault = new PreparedReceiveVault(bundle, { storage: lockedStorage });
-// While locked (or standalone via receiveWithPrepared(incomingToken, bundle)):
-const receipt = await vault.receive(incomingToken);
-// On next unlock: cryptographically verify &amp; import, then refill the vault
+const receipt = await vault.receive(incomingToken); // or receiveWithPrepared(incomingToken, bundle)
+const recovered = await vault.recoverPending();     // self-recovers pending WAL entries across restarts
+// Or abandon a verified-dead WAL entry (checks quorum /v1/checkstate + /v1/restore unless { force: true }):
+// await vault.abandonPending(preparedWalKey(federationId, inTreeId, nf0Hex));
+
+// On unlock: re-derives expectedRequestId and never marks existing local notes SPENT from
+// unauthenticated inputNullifiers without quorum padded /v1/checkstate ({ verifyOnline: false } stays offline):
 await primary.importPreparedReceive(receipt);
 await vault.updateBundle(await primary.prepareReceiveSecrets(federationId, 8));</code></pre>
 
@@ -533,8 +557,8 @@ hint_nonce_i  = BLAKE3("scruple-ecash-hint-v1"        || 0x03 || secret || u64_l
   <li><strong>Padded, shuffled, split queries:</strong> Pad <code>/v1/checkstate</code> batches with random 32-byte decoys to min <code>32</code> and multiples of <code>32</code>; pad <code>/v1/restore</code> batches with random 16-byte decoys to multiples of <code>64</code>; shuffle and distribute batches across all <code>N</code> guardians.</li>
   <li><strong>Per-federation caps, failover &amp; migration:</strong> Enforce configurable soft balance caps, store all <code>N</code> guardian URLs for failover, and monitor <code>status == "MIGRATING"</code> and <code>retired_trees[].sunset_unix</code> to migrate notes automatically.</li>
   <li><strong>Client-side L1 validation:</strong> Verify Bech32m checksums, network HRPs (<code>dxsl</code>/<code>txsl</code>/<code>xsl</code>), and <code>amount_grains &ge; 5,000</code> before requesting melt quotes or generating STARK proofs.</li>
-  <li><strong>Multi-device &amp; agent isolation (SIP-0003):</strong> Never run two live eCash wallets concurrently from one raw 24-word mnemonic. Provision a one-way <code>xslsubA...</code> sub-seed (<code>subseed_index &gt;= 1</code>) exclusively from the primary wallet, refuse nested sub-seed derivation on sub-wallets, never persist master mnemonics on secondary/agent runtimes, and ask restore-vs-extra-device on 24-word mnemonic import.</li>
-  <li><strong>Prepared receive secrets boundary (SIP-0002 &sect;3.6 / &sect;8.6):</strong> When supporting seedless bearer receive while locked, keep <code>PreparedReceiveStore</code> / <code>ScruplePreparedReceiver</code> / <code>PreparedReceiveVault</code> in a separate directory or storage namespace, cap unused reservations at <code>&lt;= 32</code> (<code>MAX_PREPARED_RECEIVE_SECRETS</code>), enforce plain-bearer-only, pinned-federation (no untrusted auto-join), single-use pre-swap WAL, and verified-import invariants, and clearly disclose that a prepared <code>secret_i</code> remains the received note's bearer spend secret even after verified import until spent or rotated.</li>
+  <li><strong>Multi-device &amp; agent isolation (SIP-0003):</strong> Never run two live eCash wallets concurrently from one raw 24-word mnemonic. Provision a one-way <code>xslsubA...</code> sub-seed (<code>subseed_index &gt;= 1</code>) exclusively from the primary wallet, gate sequential allocation on restored/imported primary wallets until confirming the starting slot index (<code>confirm_next_subseed_index</code> / <code>confirmNextSubSeedIndex</code> / <code>confirm-subseed-index</code>), record explicit-index exports while advancing <code>next_subseed_index</code> monotonically, enforce non-reactivable <code>RETIRED</code>/permanent <code>COMPROMISED</code> statuses, refuse nested sub-seed derivation on sub-wallets, never persist master mnemonics on secondary/agent runtimes, and ask restore-vs-extra-device on 24-word mnemonic import.</li>
+  <li><strong>Prepared receive secrets boundary (SIP-0002 &sect;3.6 / &sect;8.6):</strong> When supporting seedless bearer receive while locked, keep <code>PreparedReceiveStore</code> / <code>ScruplePreparedReceiver</code> / <code>PreparedReceiveVault</code> in a separate directory or storage namespace, cap unused reservations at <code>&lt;= 32</code> (<code>MAX_PREPARED_RECEIVE_SECRETS</code>), enforce plain-bearer-only, pinned-federation (no untrusted auto-join), spent-token quorum <code>/v1/checkstate</code> pre-checks before burning a slot, single-use pre-swap WAL with persisted incoming token for restart self-recovery (<code>recover_pending</code> / <code>recoverPending</code>), and verified import (re-deriving <code>secret_i</code> and <code>expected_request_id</code>, and never mutating existing local notes or Sent Token Outbox entries from unauthenticated <code>receipt.input_nullifiers</code> without quorum padded <code>/v1/checkstate</code> confirmation), and clearly disclose that a prepared <code>secret_i</code> remains the received note's bearer spend secret even after verified import until spent or rotated.</li>
 </ul>
 
 <p>For full Rust, Kotlin, and TypeScript SDK details, see <code>docs/WALLET_INTEGRATION.md</code> and <code>sdk/kotlin/README.md</code> in <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a> and <a href="https://github.com/scruple-money/scruple-ts-sdk" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-ts-sdk</code></a>.</p>
