@@ -13,7 +13,9 @@ CONTENT = r"""
 <table>
 <thead><tr><th>Asset</th><th>Primary threats</th><th>Main controls</th></tr></thead>
 <tbody>
-<tr><td>24-word recovery phrase</td><td>Theft, loss, accidental disclosure, cloud or screenshot copies</td><td>Offline paper or metal backup, split from passphrase, regular restore tests</td></tr>
+<tr><td>24-word recovery phrase</td><td>Theft, loss, accidental disclosure, cloud or screenshot copies, concurrent multi-device reuse</td><td>Offline paper or metal backup, split from passphrase, regular restore tests, SIP-0003 <code>xslsubA...</code> sub-seeds for extra devices/agents</td></tr>
+<tr><td>SIP-0003 sub-seed (<code>xslsubA...</code>)</td><td>Hot server, agent, or secondary-device compromise</td><td>One-way BLAKE3 isolation (never exposes master seed or siblings), tight soft caps, sweep-and-retire (<code>COMPROMISED</code>) playbook</td></tr>
+<tr><td>Prepared receive secrets (SIP-0002)</td><td>Compromise of unlocked/non-biometric receive store</td><td>Separate directory/Keystore key, <code>&lt;= 32</code> bounded pool, plain-bearer only; note that a prepared secret remains the received note's bearer spend secret until spent or rotated</td></tr>
 <tr><td>Wallet file</td><td>Disk theft, malware, concurrent writers, corruption</td><td>Encryption at rest, <code>0600</code> permissions, OS lockfile, atomic writes</td></tr>
 <tr><td>Node RPC</td><td>Remote command execution, cookie theft, denial of service</td><td>Localhost bind, firewall, cookie secrecy, TLS reverse proxy if remote</td></tr>
 <tr><td>Peer connections</td><td>Eclipse, spoofed heights, malformed frames, traffic analysis</td><td>Subnet diversity, PoW validation, ban scoring, Dandelion++</td></tr>
@@ -95,8 +97,21 @@ CONTENT = r"""
 <ul>
   <li>If you see <code>wallet file ... is already open in another process</code>, close the GUI or the other CLI process. Do not delete the lock file while a process is running.</li>
   <li>The lock prevents two processes from reusing the same HD index or overwriting each other's changes. It is not a consensus lock and does not protect against copying the wallet file to another machine and using both copies.</li>
-  <li>Do not run the same wallet from two machines at once. Index reuse and conflicting spends are still possible across copies.</li>
+  <li>Do not run the same wallet from two machines at once. Index reuse, eCash nullifier/hint collisions, and conflicting spends are still possible across copies. For an extra device, companion app, or headless agent/server daemon, provision a dedicated <a href="wallet.html#sub-seed-wallets-sip-0003">SIP-0003 <code>xslsubA...</code> sub-seed</a> from your primary wallet instead of copying the 24-word mnemonic.</li>
 </ul>
+
+<h3>Sub-seed isolation &amp; compromise recovery (SIP-0003)</h3>
+
+<p>Always-online agents, paywall servers, and secondary devices face greater compromise and timing-oracle exposure than an interactive primary wallet. Provision each isolated runtime with its own sequential <code>xslsubA...</code> sub-seed (<code>subseed_index &gt;= 1</code>) from your primary wallet:</p>
+
+<ul>
+  <li><strong>Blast-radius containment:</strong> Compromising slot <code>k</code> reveals zero information about <code>master_seed_64</code> or sibling slots <code>j != k</code>. To sweep profits <em>out</em> of an agent's blast radius, melt or send back to an address/wallet owned by your primary seed.</li>
+  <li><strong>Compromise playbook:</strong> Stop funding slot <code>k</code> immediately, derive slot <code>k</code> from your trusted primary wallet to sweep any remaining L1 UTXOs or eCash notes back to the primary wallet, permanently mark slot <code>k</code> as <code>COMPROMISED</code> (never reassign it), and provision slot <code>k + 1</code>.</li>
+</ul>
+
+<h3>Prepared receive secrets boundary (SIP-0002 &sect;3.6 / &sect;8.6)</h3>
+
+<p>Wallets that gate their 24-word mnemonic or sub-seed behind biometrics can pre-derive a bounded refillable pool (<code>&lt;= 32</code> per <code>(federation_id, tree_id)</code>) of one-way receive secrets in a separate non-biometric store so incoming plain bearer <code>scashA...</code> tokens swap on receipt while locked. A leak of that store never exposes the master seed, other HD counters, P2PK/HTLC SQIsign keys, or L1 mint-claim keys&mdash;<strong>however, each prepared <code>secret_i</code> remains the full bearer spend secret of the note received into it even after verified import into the main wallet</strong> until that note is later spent or rotated to a fresh unlocked counter. Keep the prepared-receive store in a separate, access-controlled directory, and self-swap imported notes on unlock if your threat model requires strict post-import separation.</p>
 
 <h3>Pending outgoing locks</h3>
 

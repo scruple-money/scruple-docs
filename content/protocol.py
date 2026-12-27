@@ -122,6 +122,8 @@ legacy  = "xsl2:" || lowercase_hex(addr_hash)</code></pre>
 <tr><td><code>scruple-genesis-v1</code></td><td><code>genesis_seed || timestamp_le</code></td><td>Genesis commitment</td></tr>
 <tr><td><code>scruple-rx-genesis</code></td><td><code>genesis_seed || timestamp_le</code></td><td>RandomX epoch-zero seed</td></tr>
 <tr><td><code>scruple-hd-v1</code></td><td><code>master_seed || index_le</code></td><td>HD child key derivation</td></tr>
+<tr><td><code>scruple-subseed-v1</code></td><td><code>master_seed_64 || subseed_index_le</code> (64 B XOF)</td><td>SIP-0003 one-way sub-seed derivation (<code>subseed_index &gt;= 1</code>, wallet standard)</td></tr>
+<tr><td><code>scruple-subseed-token-v1</code></td><td><code>version || subseed_index_le || sub_seed_64</code> (4 B)</td><td>SIP-0003 <code>xslsubA...</code> envelope checksum (wallet standard)</td></tr>
 <tr><td><code>scruple-rbf-shrink-v1</code></td><td><code>old_txid || new_txid</code></td><td>Ownership proof for FSS-RBF shrink</td></tr>
 </tbody>
 </table>

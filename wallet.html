@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wallet — Scruple Docs</title>
-<meta name="description" content="Create, recover, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.">
+<meta name="description" content="Create, recover, isolate with SIP-0003 sub-seeds, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Scruple">
 <meta name="theme-color" content="#f3efe4">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://docs.scruple.money/wallet.html">
 <meta property="og:title" content="Wallet — Scruple Docs">
-<meta property="og:description" content="Create, recover, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.">
+<meta property="og:description" content="Create, recover, isolate with SIP-0003 sub-seeds, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.">
 <meta property="og:image" content="https://docs.scruple.money/assets/og-image.png">
 <meta property="og:image:secure_url" content="https://docs.scruple.money/assets/og-image.png">
 <meta property="og:image:type" content="image/png">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Scruple Documentation — Guides and references for the post-quantum XSL node, CPU miner, HD SQIsign wallet, multisig vaults, and JSON-RPC API.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wallet — Scruple Docs">
-<meta name="twitter:description" content="Create, recover, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.">
+<meta name="twitter:description" content="Create, recover, isolate with SIP-0003 sub-seeds, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.">
 <meta name="twitter:image" content="https://docs.scruple.money/assets/og-image.png">
 <meta name="twitter:image:alt" content="Scruple Documentation — Guides and references for the post-quantum XSL node, CPU miner, HD SQIsign wallet, multisig vaults, and JSON-RPC API.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -31,7 +31,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="site.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Wallet","name":"Wallet — Scruple Docs","description":"Create, recover, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.","url":"https://docs.scruple.money/wallet.html","image":"https://docs.scruple.money/assets/og-image.png","inLanguage":"en","author":{"@type":"Organization","name":"Scruple","url":"https://scruple.money/"},"publisher":{"@type":"Organization","name":"Scruple","logo":{"@type":"ImageObject","url":"https://docs.scruple.money/assets/icon-512.png"}},"isPartOf":{"@type":"WebSite","name":"Scruple Docs","url":"https://docs.scruple.money/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scruple Docs","item":"https://docs.scruple.money/"},{"@type":"ListItem","position":2,"name":"Wallet","item":"https://docs.scruple.money/wallet.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Wallet","name":"Wallet — Scruple Docs","description":"Create, recover, isolate with SIP-0003 sub-seeds, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan.","url":"https://docs.scruple.money/wallet.html","image":"https://docs.scruple.money/assets/og-image.png","inLanguage":"en","author":{"@type":"Organization","name":"Scruple","url":"https://scruple.money/"},"publisher":{"@type":"Organization","name":"Scruple","logo":{"@type":"ImageObject","url":"https://docs.scruple.money/assets/icon-512.png"}},"isPartOf":{"@type":"WebSite","name":"Scruple Docs","url":"https://docs.scruple.money/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Scruple Docs","item":"https://docs.scruple.money/"},{"@type":"ListItem","position":2,"name":"Wallet","item":"https://docs.scruple.money/wallet.html"}]}]}</script>
 <script>
 (function () {
   try {
@@ -46,7 +46,7 @@
 })();
 </script>
 <link rel="stylesheet" href="assets/style.css?v=889c797c54">
-<script src="assets/search-index.js?v=ddde7807c5" defer></script>
+<script src="assets/search-index.js?v=18aaaa1088" defer></script>
 <script src="assets/app.js?v=8ab1acc33f" defer></script>
 </head>
 <body>
@@ -180,15 +180,55 @@
   <p>Rescan queries the node's <code>utxos</code> and <code>seen_addresses</code> methods in chunks of up to 1,000 address hashes. It expands past the gap limit when it finds used addresses, including spent addresses that no longer have UTXOs, so recovery does not stop early across long gaps.</p>
 </div>
 
+<h2 id="sub-seed-wallets-sip-0003">Sub-seed wallets (SIP-0003)</h2>
+
+<p>Never run two live wallets concurrently from the same raw 24-word BIP-39 mnemonic: walking overlapping HD index and eCash counter spaces causes index reuse, eCash nullifier collisions, and recovery-hint overwrites, while granting every runtime full spend authority over your primary wallet. <a href="https://github.com/scruple-money/sips/blob/master/sip-0003.md" target="_blank" rel="noopener noreferrer"><strong>SIP-0003</strong></a> (<code>scruple-subseed-v1</code>) solves this with deterministic, one-way child sub-seeds that isolate L1 and eCash keys per device, headless AI agent, or merchant server while keeping everything recoverable from your single master 24-word phrase.</p>
+
+<pre><code class="language-text">sub_seed_64 = BLAKE3_XOF("scruple-subseed-v1" || master_seed_64 || u32_le(subseed_index))[0..64]
+// Standard BLAKE3 hash mode (Hasher::new() + finalize_xof), NOT derive_key / new_keyed.
+// subseed_index MUST be &gt;= 1 (index 0 is hard-rejected; primary wallets stay on raw master_seed_64).</code></pre>
+
+<p>Child sub-seeds are exported in the checksummed 105-character <code>xslsubA...</code> portable envelope (<code>version = 0x01</code>, <code>subseed_index</code>, non-zero <code>sub_seed_64</code>, and a 4-byte <code>scruple-subseed-token-v1</code> BLAKE3 checksum, with zero parent-seed fingerprint so sibling hosts cannot be cryptographically correlated). Only the primary mnemonic-backed wallet allocates slots (<code>1, 2, 3, ...</code>); sub-seed wallets never store the 24-word master phrase and refuse nested sub-seed derivation.</p>
+
+<h3 id="derive-and-import-a-sub-seed-wallet">Derive and import a sub-seed wallet</h3>
+
+<p>Pipe <code>wallet derive-subseed</code> directly into <code>wallet import-subseed</code> over stdin so the 105-character <code>xslsubA...</code> secret never appears in shell history or process listings:</p>
+
+<pre><code class="language-bash"># 1. On the primary mnemonic-backed wallet: derive slot 1 (writes only xslsubA... to stdout)
+#    and pipe over stdin into import-subseed (supply SCRUPLE_PASSPHRASE for non-interactive encryption,
+#    or run `wallet import-subseed --encrypt` interactively to enter both token and passphrase without echo)
+./target/release/scruple wallet derive-subseed \
+  --wallet ./primary.json \
+  --index 1 \
+  | SCRUPLE_PASSPHRASE="agent-wallet-passphrase" \
+    ./target/release/scruple wallet import-subseed \
+      --wallet ./agent-slot-1.json
+
+# 2. Verify wallet type (reports type=HD-subseed(index=1))
+./target/release/scruple wallet list --network mainnet --wallet ./agent-slot-1.json
+
+# 3. If restoring an existing sub-seed slot on a new machine, rescan against a synced node
+./target/release/scruple wallet rescan \
+  --data-dir ./mainnet-data \
+  --rpc 127.0.0.1:18332 \
+  --wallet ./agent-slot-1.json</code></pre>
+
+<p>In Rust integrations using the <code>scruple</code> crate, call primary-only <code>Wallet::derive_sub_seed_token(&amp;self, index)</code> to provision an <code>xslsubA...</code> envelope, <code>Wallet::from_sub_seed(token, gap_limit)</code> to construct an isolated sub-wallet, and <code>is_sub_seed()</code> / <code>subseed_index()</code> to inspect wallet isolation state.</p>
+
+<div class="callout warn">
+  <span class="callout-title">Restore vs. extra device (SIP-0003 &sect;3.5)</span>
+  <p>A wallet app cannot reliably detect whether a 24-word mnemonic is already live on another device. Only import your raw 24-word phrase when <strong>restoring a lost, wiped, or retired primary device</strong>. To set up an <strong>extra device, companion app, or server daemon</strong> alongside your primary wallet, always provision a fresh sequential <code>xslsubA...</code> sub-seed from the primary wallet instead of reusing the 24 words or picking a slot index yourself.</p>
+</div>
+
 <h2 id="wallet-lock">Wallet lock</h2>
 
 <p>Mutating or signing commands acquire an exclusive OS-level lock on <code>&lt;wallet&gt;.lock</code> (mode <code>0600</code>). The OS releases the lock automatically on exit or crash. This prevents concurrent CLI and GUI processes from clobbering the wallet or reusing HD indices.</p><div class="table-wrap"><table>
 <thead><tr><th>Command</th><th>Holds the lock?</th></tr></thead>
 <tbody>
-<tr><td><code>wallet new</code>, <code>wallet recover</code>, <code>wallet rescan</code>, <code>wallet clear-pending</code></td><td>Yes</td></tr>
+<tr><td><code>wallet new</code>, <code>wallet recover</code>, <code>wallet import-subseed</code>, <code>wallet rescan</code>, <code>wallet clear-pending</code></td><td>Yes</td></tr>
 <tr><td><code>send</code>, <code>bump-fee</code>, <code>mine --wallet</code></td><td>Yes, with a brief re-acquire while mining rotates payout addresses</td></tr>
 <tr><td><code>multisig sign</code></td><td>Yes</td></tr>
-<tr><td><code>wallet list</code>, <code>wallet pubkey</code>, <code>balance</code></td><td>No exclusive lock for the read-only path</td></tr>
+<tr><td><code>wallet list</code>, <code>wallet pubkey</code>, <code>wallet derive-subseed</code>, <code>balance</code></td><td>No exclusive lock for the read-only path</td></tr>
 <tr><td><code>scruple-gui</code></td><td>Holds the lock for the open wallet while the GUI runs</td></tr>
 </tbody>
 </table></div>
@@ -342,7 +382,7 @@
           <p>Scruple is experimental alpha software. Verify commands against <code>--help</code> and the <a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">protocol specification</a> before relying on them.</p>
         </div>
       </article>
-      <aside class="toc" aria-label="On this page"><div class="toc-head"><p class="toc-title">On this page</p><span class="toc-pct" id="toc-pct">0%</span></div><div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div><ul class="toc-list"><li class="depth-2"><a href="#hd-wallet-model">HD wallet model</a></li><li class="depth-2"><a href="#create-a-wallet">Create a wallet</a></li><li class="depth-3"><a href="#passphrase-handling">Passphrase handling</a></li><li class="depth-2"><a href="#bring-your-own-entropy-byoe">Bring-your-own-entropy (BYOE)</a></li><li class="depth-2"><a href="#recover-a-wallet">Recover a wallet</a></li><li class="depth-2"><a href="#wallet-lock">Wallet lock</a></li><li class="depth-2"><a href="#list-addresses-and-export-public-keys">List addresses and export public keys</a></li><li class="depth-2"><a href="#check-balance">Check balance</a></li><li class="depth-2"><a href="#send-xsl">Send XSL</a></li><li class="depth-3"><a href="#single-recipient">Single recipient</a></li><li class="depth-3"><a href="#multi-recipient-batch">Multi-recipient batch</a></li><li class="depth-3"><a href="#coin-control">Coin control</a></li><li class="depth-3"><a href="#fee-behaviour">Fee behaviour</a></li><li class="depth-2"><a href="#bump-a-stuck-transaction">Bump a stuck transaction</a></li><li class="depth-2"><a href="#clear-pending-spends">Clear pending spends</a></li><li class="depth-2"><a href="#address-formats">Address formats</a></li><li class="depth-2"><a href="#wallet-file-and-encryption-details">Wallet file and encryption details</a></li><li class="depth-2"><a href="#safety-checklist">Safety checklist</a></li></ul><div class="toc-foot"><span>Scruple · XSL · ℈</span><span>v0.1.0-alpha.1</span></div></aside>
+      <aside class="toc" aria-label="On this page"><div class="toc-head"><p class="toc-title">On this page</p><span class="toc-pct" id="toc-pct">0%</span></div><div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div><ul class="toc-list"><li class="depth-2"><a href="#hd-wallet-model">HD wallet model</a></li><li class="depth-2"><a href="#create-a-wallet">Create a wallet</a></li><li class="depth-3"><a href="#passphrase-handling">Passphrase handling</a></li><li class="depth-2"><a href="#bring-your-own-entropy-byoe">Bring-your-own-entropy (BYOE)</a></li><li class="depth-2"><a href="#recover-a-wallet">Recover a wallet</a></li><li class="depth-2"><a href="#sub-seed-wallets-sip-0003">Sub-seed wallets (SIP-0003)</a></li><li class="depth-3"><a href="#derive-and-import-a-sub-seed-wallet">Derive and import a sub-seed wallet</a></li><li class="depth-2"><a href="#wallet-lock">Wallet lock</a></li><li class="depth-2"><a href="#list-addresses-and-export-public-keys">List addresses and export public keys</a></li><li class="depth-2"><a href="#check-balance">Check balance</a></li><li class="depth-2"><a href="#send-xsl">Send XSL</a></li><li class="depth-3"><a href="#single-recipient">Single recipient</a></li><li class="depth-3"><a href="#multi-recipient-batch">Multi-recipient batch</a></li><li class="depth-3"><a href="#coin-control">Coin control</a></li><li class="depth-3"><a href="#fee-behaviour">Fee behaviour</a></li><li class="depth-2"><a href="#bump-a-stuck-transaction">Bump a stuck transaction</a></li><li class="depth-2"><a href="#clear-pending-spends">Clear pending spends</a></li><li class="depth-2"><a href="#address-formats">Address formats</a></li><li class="depth-2"><a href="#wallet-file-and-encryption-details">Wallet file and encryption details</a></li><li class="depth-2"><a href="#safety-checklist">Safety checklist</a></li></ul><div class="toc-foot"><span>Scruple · XSL · ℈</span><span>v0.1.0-alpha.1</span></div></aside>
     </div>
   </main>
 </div>

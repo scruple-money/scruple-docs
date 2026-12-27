@@ -46,7 +46,7 @@
 })();
 </script>
 <link rel="stylesheet" href="assets/style.css?v=889c797c54">
-<script src="assets/search-index.js?v=ddde7807c5" defer></script>
+<script src="assets/search-index.js?v=18aaaa1088" defer></script>
 <script src="assets/app.js?v=8ab1acc33f" defer></script>
 </head>
 <body>
@@ -132,7 +132,7 @@
   <a class="card" href="wallet.html">
     <span class="tag">Use</span>
     <h3 id="wallet">Wallet</h3>
-    <p>HD SQIsign wallets, BYOE entropy, encryption, coin control, fee bumps, and safe sending.</p>
+    <p>HD SQIsign wallets, SIP-0003 sub-seeds, BYOE entropy, encryption, coin control, fee bumps, and safe sending.</p>
   </a>
   <a class="card" href="multisig.html">
     <span class="tag">Cosign</span>
@@ -142,7 +142,7 @@
   <a class="card" href="ecash.html">
     <span class="tag">eCash</span>
     <h3 id="ecash-wallet-sdk">eCash &amp; Wallet SDK</h3>
-    <p>Instant, private <code>scashA...</code> bearer-note payments, 24-word recovery, and SIP-0002 wallet integration.</p>
+    <p>Instant, private <code>scashA...</code> bearer notes, SIP-0003 sub-seeds, prepared receive secrets, and Rust/Kotlin/TS SDKs.</p>
   </a>
   <a class="card" href="scruple-pay.html">
     <span class="tag">Merchants</span>
@@ -233,9 +233,9 @@ cargo build --release --workspace
 <tr><td><a href="node.html">Running a Node</a></td><td>Network presets, ports, peer discovery, VPS/LAN setup, pruning, txindex, cookie lifecycle.</td></tr>
 <tr><td><a href="mining.html">Mining</a></td><td>CLI and GUI solo mining, <code>scruple-pool-v1</code> pool mining, multi-rig LAN setup, RandomX modes, payout rotation.</td></tr>
 <tr><td><a href="gui.html">Desktop GUI</a></td><td>Tabs, wallet manager, embedded node, solo/pool miner, send confirmation, coin control, multisig.</td></tr>
-<tr><td><a href="wallet.html">Wallet</a></td><td>HD derivation, recovery, BYOE entropy, encryption, sending, fee bumps, rescan.</td></tr>
+<tr><td><a href="wallet.html">Wallet</a></td><td>HD derivation, SIP-0003 sub-seeds, recovery, BYOE entropy, encryption, sending, fee bumps, rescan.</td></tr>
 <tr><td><a href="multisig.html">Multisig</a></td><td><code>xsl2:</code> vault derivation, propose/sign/finalize workflow, pending spends.</td></tr>
-<tr><td><a href="ecash.html">eCash (Scruple Mint)</a></td><td>Instant private <code>scashA...</code> payments, <code>scruple-cash</code> CLI, Rust SDK &amp; HTTP/JSON wallet integration (SIP-0002).</td></tr>
+<tr><td><a href="ecash.html">eCash (Scruple Mint)</a></td><td>Instant private <code>scashA...</code> payments, <code>scruple-cash</code> CLI, SIP-0003 sub-seeds, prepared receive secrets, Rust/Kotlin/TypeScript SDKs &amp; HTTP API.</td></tr>
 <tr><td><a href="scruple-pay.html">ScruplePay</a></td><td>Self-hosted merchant checkout, watch-only &amp; 2FA hot wallets, REST API, HMAC webhooks, MCP server.</td></tr>
 <tr><td><a href="electrum.html">Electrum &amp; Public RPC</a></td><td>Public <code>electrum.scruple.money</code> JSON-RPC 2.0 / WebSocket endpoints and self-hosted <code>scruple-electrum</code> indexer.</td></tr>
 <tr><td><a href="rpc.html">JSON-RPC API</a></td><td>Full node RPC method reference, auth, envelopes, errors, limits, client examples.</td></tr>

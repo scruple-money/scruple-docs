@@ -95,7 +95,7 @@ scruple-gui [OPTIONS]</code></pre>
 
 <h3>wallet list</h3>
 
-<p>List derived receive/change addresses, wallet type, encryption status, key count, pending outgoing UTXOs, and recent local transactions.</p>
+<p>List derived receive/change addresses, wallet type (<code>HD</code>, <code>HD-subseed(index=N)</code>, or <code>legacy</code>), encryption status, key count, pending outgoing UTXOs, and recent local transactions.</p>
 
 <table>
 <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
@@ -116,6 +116,34 @@ scruple-gui [OPTIONS]</code></pre>
 <tr><td><code>--wallet &lt;PATH&gt;</code></td><td><code>./wallet.json</code></td><td>Wallet file.</td></tr>
 <tr><td><code>--index &lt;N&gt;</code></td><td>0</td><td>HD address index, or 0-based position for legacy wallets.</td></tr>
 <tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Wallet passphrase. Discouraged.</td></tr>
+</tbody>
+</table>
+
+<h3>wallet derive-subseed</h3>
+
+<p>Derive a SIP-0003 one-way <code>xslsubA...</code> sub-seed envelope from a primary mnemonic-backed wallet (alias: <code>derive-sub-seed</code>). Writes only the 105-character token to stdout for piping and a security notice to stderr. Refuses <code>--index 0</code> and refuses sub-seed or legacy wallets.</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--wallet &lt;PATH&gt;</code></td><td><code>./wallet.json</code></td><td>Primary mnemonic-backed wallet file.</td></tr>
+<tr><td><code>--index &lt;N&gt;</code></td><td>required</td><td>Child sub-seed slot index (must be <code>&gt;= 1</code>; <code>0</code> is rejected).</td></tr>
+<tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Wallet passphrase. Discouraged; prefer <code>SCRUPLE_PASSPHRASE</code> or the prompt.</td></tr>
+</tbody>
+</table>
+
+<h3>wallet import-subseed</h3>
+
+<p>Create or recover an isolated SIP-0003 sub-seed wallet from a checksummed 105-character <code>xslsubA...</code> envelope (aliases: <code>from-subseed</code>, <code>from-sub-seed</code>). Reads from stdin/echo-disabled prompt by default and refuses to overwrite an existing wallet file.</p>
+
+<table>
+<thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--subseed &lt;TOKEN&gt;</code></td><td>stdin / prompt</td><td>SIP-0003 <code>xslsubA...</code> envelope. Omit or pass <code>-</code> to read from stdin/prompt; passing inline emits a warning.</td></tr>
+<tr><td><code>--wallet &lt;PATH&gt;</code></td><td><code>./wallet.json</code></td><td>Destination wallet file. Must not exist.</td></tr>
+<tr><td><code>--encrypt</code></td><td>off</td><td>Prompt for a passphrase and encrypt the sub-seed wallet at rest.</td></tr>
+<tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Encryption passphrase. Discouraged.</td></tr>
+<tr><td><code>--gap-limit &lt;N&gt;</code></td><td>1</td><td>Initial HD receive addresses to pre-derive (run <code>wallet rescan</code> to discover deeper history).</td></tr>
 </tbody>
 </table>
 

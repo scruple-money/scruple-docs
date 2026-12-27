@@ -1,6 +1,6 @@
 TITLE = "eCash (Scruple Mint)"
-DESCRIPTION = "Use post-quantum Scruple eCash for instant, private scashA... bearer-note payments and integrate SIP-0002 v1.1 eCash into wallets and apps via the Rust SDK or HTTP/JSON API."
-LEAD = "Instant, private, post-quantum bearer-note payments (SIP-0002 v1.1) backed 1:1 by Scruple L1 — how to pay with eCash and integrate it into wallets and apps."
+DESCRIPTION = "Use post-quantum Scruple eCash for instant, private scashA... bearer-note payments, SIP-0003 sub-seed isolation, and SIP-0002 prepared receive secrets across the Rust, Kotlin/Android, and TypeScript/WASM SDKs or HTTP/JSON API."
+LEAD = "Instant, private, post-quantum bearer-note payments (SIP-0002 v1.1 &amp; SIP-0003) backed 1:1 by Scruple L1 — how to pay with eCash and integrate it across Rust, Kotlin, TypeScript, and HTTP/JSON."
 
 CONTENT = r"""
 <div class="callout danger">
@@ -166,6 +166,62 @@ cargo build --release --bin scruple-cash
 ./target/release/scruple-cash --network testnet --wallet-dir ./bob-ecash \
   htlc-claim "scashA..." --preimage &lt;PREIMAGE_HEX&gt;</code></pre>
 
+<h3>10. Isolated sub-wallets &amp; agents (SIP-0003)</h3>
+
+<p>Never run two live eCash wallets concurrently from the same raw 24-word BIP-39 phrase: overlapping <code>counter</code> and <code>send_counter</code> spaces cause equal-amount nullifier collisions (bricking the second note) and <code>RECOVERY_HINTS_TABLE</code> overwrites. <a href="https://github.com/scruple-money/sips/blob/master/sip-0003.md" target="_blank" rel="noopener noreferrer"><strong>SIP-0003</strong></a> (<code>scruple-subseed-v1</code>) lets your primary wallet derive one-way, checksummed 105-character <code>xslsubA...</code> sub-seed envelopes (<code>subseed_index &gt;= 1</code>; <code>0</code> is hard-rejected) for secondary devices, companion apps, merchant daemons, or AI agents:</p>
+
+<pre><code class="language-bash"># 1. Primary wallet allocates the next sequential slot (1, 2, ...) and pipes xslsubA... over stdin
+./target/release/scruple-cash --network testnet --wallet-dir ./primary \
+  derive-subseed --label "agent-1" --raw \
+  | ./target/release/scruple-cash --network testnet --wallet-dir ./agent-1 \
+      init-subseed --subseed-stdin --soft-cap 1000000000
+
+# 2. List provisioned slots on the primary wallet, or mark a slot RETIRED / COMPROMISED
+./target/release/scruple-cash --network testnet --wallet-dir ./primary subseeds
+./target/release/scruple-cash --network testnet --wallet-dir ./primary \
+  subseeds --mark-compromised 1 --label "rotated"
+
+# 3. Restore an isolated sub-wallet from its xslsubA... envelope (via stdin)
+./target/release/scruple-cash --network testnet --wallet-dir ./agent-1-restored \
+  restore-subseed --subseed-stdin --federations https://g1.testnet.example.com
+
+# 4. Or recover slot 1 directly from the master 24 words (never persists the 24 words on disk)
+./target/release/scruple-cash --network testnet --wallet-dir ./agent-1-recovered \
+  restore --mnemonic "word1 word2 ... word24" --subseed-index 1 \
+  --federations https://g1.testnet.example.com</code></pre>
+
+<div class="callout warn">
+  <span class="callout-title">Primary-only allocation &amp; restore vs. extra device (SIP-0003 &sect;3.5)</span>
+  <p>Only the primary wallet holding the master 24-word mnemonic allocates <code>subseed_index</code> slots sequentially from <code>1</code>; sub-seed wallets never persist the master phrase and refuse nested sub-seed derivation. When importing a 24-word mnemonic into any wallet app, treat it strictly as a <strong>restore of a replaced primary device</strong>&mdash;for an <strong>extra device or companion app</strong>, always provision and import a fresh <code>xslsubA...</code> envelope from the primary wallet rather than reusing the 24 words or self-selecting a slot index.</p>
+</div>
+
+<h3>11. Seedless bearer receive while locked (Prepared Receive Secrets)</h3>
+
+<p>Wallets that keep their BIP-39 mnemonic or SIP-0003 sub-seed behind biometrics or an explicit passphrase can use optional <strong>SIP-0002 &sect;3.6 Prepared Receive Secrets</strong> (zero federation or wire changes) to swap incoming <strong>plain bearer</strong> <code>scashA...</code> tokens on receipt without unlocking the wallet seed:</p>
+
+<pre><code class="language-bash"># 1. While the main wallet is unlocked: prepare/refill a bounded pool (1..=32, default 8; 0600 file)
+./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
+  prepare-receive --fed-id &lt;FED_ID&gt; --count 8 --out ./prepared-bundle.json
+
+# 2. While the main wallet stays locked: ingest the bundle into a SEPARATE directory and claim
+./target/release/scruple-cash --network testnet \
+  receive-prepared --prepared-dir ./prepared-store \
+  --bundle-file ./prepared-bundle.json "scashA..."
+# Resume any interrupted pre-swap WAL entry without consuming another secret:
+./target/release/scruple-cash --network testnet \
+  receive-prepared --prepared-dir ./prepared-store --recover-pending
+
+# 3. On next full-wallet unlock: verify secret derivation, ML-DSA-65 sigs &amp; Merkle path, and import
+./target/release/scruple-cash --network testnet --wallet-dir ./my-ecash \
+  import-prepared --prepared-dir ./prepared-store</code></pre>
+
+<p>Prepared receive enforces six normative SIP-0002 &sect;3.6 / &sect;8.6 invariants: (1) <strong>plain bearer <code>scashA...</code> only</strong> (P2PK/HTLC locks require SQIsign signing keys; mint quotes require HD claim keys), (2) <strong>explicit <code>(federation_id, tree_id, counter, secret_i)</code> binding</strong> that prompts unlock cleanly if <code>active_tree_id</code> rotated or the pool is empty, (3) a <strong>bounded refillable reservation pool</strong> (<code>&lt;= 32</code>, strictly below <code>DEFAULT_RESTORE_GAP_LIMIT = 200</code>) so unused slots never create restore gaps, (4) a <strong>pinned verified <code>FederationInfo</code> snapshot</strong> (never auto-joining untrusted <code>token.gateway_url</code>), (5) <strong>single-use consumption + pre-swap WAL</strong> keyed on <code>(fed_id, in_tree_id, nf0)</code> persisted before proving/<code>POST /v1/swap</code> so crashes retry idempotently and stale refreshes never resurrect spent counters, and (6) <strong>cryptographically verified unlock import</strong> (re-deriving <code>secret_i</code>, verifying ML-DSA-65 attestations + Merkle inclusion, advancing counters monotonically, and reconciling <code>ReclaimedBySelf</code> outbox records).</p>
+
+<div class="callout danger">
+  <span class="callout-title">Post-import bearer secret exposure (SIP-0002 &sect;3.6 / &sect;8.6)</span>
+  <p>Compromising a prepared-receive store never exposes your 24-word mnemonic, <code>master_seed_64</code>, other HD counters, P2PK/HTLC SQIsign keys, or L1 mint-claim keys&mdash;<strong>but a prepared <code>secret_i</code> remains the full bearer spend secret of the note received into it even after verified import into the main wallet</strong>, until that note is later spent or rotated to a fresh unlocked counter. Keep the prepared-receive store in a separate encrypted/access-controlled directory, and self-swap imported notes on unlock if your threat model requires strict post-import separation.</p>
+</div>
+
 <div class="callout tip">
   <span class="callout-title">Pocket-change custody model</span>
   <p>A federated mint resists up to <code>f</code> Byzantine guardians under <code>3M &gt; 2N</code>, but if <code>&ge; M</code> guardians collude they control the L1 vaults (public vault addresses and signed epoch roots make misbehaviour detectable, not preventable). Treat eCash like cash in your pocket: configure per-federation soft balance caps, spread balances across federations, and melt long-term savings back to your own L1 wallet or <a href="multisig.html"><code>xsl2:</code> multisig vault</a>.</p>
@@ -173,17 +229,27 @@ cargo build --release --bin scruple-cash
 
 <h2>Wallet &amp; app integration guide</h2>
 
-<p>Applications (<code>scruple-gui</code>, mobile wallets, <code>scruple-pay</code> HTTP 402 gateways, browser extensions, and third-party services) can integrate Scruple eCash via two paths:</p>
+<p>Applications (<code>scruple-gui</code>, mobile wallets, <code>scruple-pay</code> HTTP 402 gateways, browser extensions, and third-party services) can integrate Scruple eCash via four paths:</p>
 
 <div class="grid">
   <div class="card">
-    <span class="tag">Recommended</span>
+    <span class="tag">Recommended &middot; Rust</span>
     <h4>Path A: Rust SDK (<code>scruple-cash-wallet</code>)</h4>
-    <p>Embed directly in Rust apps or expose via UniFFI / JNI / C-ABI to Android and iOS. Handles HD derivation, encrypted persistence, multi-guardian failover, ML-DSA-65 verification, 1,024-leaf privacy subtrees, STARK proving, swap-on-receipt, atomic melts, and HTLC swaps.</p>
+    <p>Embed directly in Rust apps (CLI, desktop, servers) or expose via FFI/JNI. Handles SIP-0002 HD derivation, SIP-0003 sub-seeds, prepared receive secrets, encrypted persistence, failover, ML-DSA-65, 1,024-leaf subtrees, STARK proving, melts, and HTLC swaps.</p>
   </div>
   <div class="card">
-    <span class="tag">Custom / Web / Services</span>
-    <h4>Path B: Direct HTTP/JSON API (<code>scruple-mint-api</code>)</h4>
+    <span class="tag">Android &amp; JVM</span>
+    <h4>Path B: Kotlin SDK (<code>money.scruple</code>)</h4>
+    <p>Idiomatic Kotlin coroutines + <code>StateFlow</code> UniFFI bindings (<code>scruple-cash-core</code> &amp; <code>scruple-cash-android</code> AAR) with Android Keystore AES-256-GCM encryption, SIP-0003 sub-seeds, and isolated <code>ScruplePreparedReceiver</code>.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Web &amp; Node.js</span>
+    <h4>Path C: TypeScript SDK (<code>@scruple/sdk</code>)</h4>
+    <p>Universal TypeScript + Rust&rarr;WASM SDK (<a href="https://github.com/scruple-money/scruple-ts-sdk" target="_blank" rel="noopener noreferrer"><code>scruple-ts-sdk</code></a>) unifying L1 + SIP-0002 eCash, SIP-0003 sub-seeds, and <code>PreparedReceiveVault</code> across Node.js, browsers, and extensions.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Custom / Services</span>
+    <h4>Path D: Direct HTTP/JSON API (<code>scruple-mint-api</code>)</h4>
     <p>Call guardian <code>/v1/*</code> HTTPS endpoints directly from any language while pairing with <code>scruple-cash-core</code> + <code>scruple-cash-zk</code> (native or WASM) for commitments, nullifiers, <code>scashA...</code> encoding, ML-DSA-65 checks, and STARK proofs.</p>
   </div>
 </div>
@@ -286,7 +352,101 @@ let swap_result = cross_fed_htlc_swap(
     180,    // Fed B locktime offset
 ).await?;</code></pre>
 
-<h3>Path B: Direct HTTP/JSON API (<code>scruple-mint-api</code>)</h3>
+<h3>Rust SDK: SIP-0003 sub-seeds &amp; prepared receive</h3>
+
+<pre><code class="language-rust">use scruple_cash_core::Network;
+use scruple_cash_wallet::{PreparedReceiveStore, SubSeedSlotStatus, Wallet};
+
+// --- SIP-0003: provision &amp; open an isolated sub-seed wallet ---
+let (slot_idx, xslsub_token) = primary.provision_next_sub_seed(Some("agent-1".into()))?;
+// Or derive a specific slot without mutating slot metadata: primary.derive_sub_seed_token(1)?
+let mut sub_wallet = Wallet::from_sub_seed(
+    "./agent-1-wallet", Network::Testnet, xslsub_token.as_str(),
+    Some("agent-passphrase".into()), Some(1_000_000_000),
+)?;
+// Recovery: Wallet::restore_from_sub_seed(...) or Wallet::restore_sub_seed_from_mnemonic(..., slot_idx, ...)
+// Compromise tracking: primary.set_sub_seed_status(slot_idx, SubSeedSlotStatus::Compromised, Some("rotated".into()))?;
+
+// --- SIP-0002 &sect;3.6: prepare secrets while unlocked, receive while locked, import on unlock ---
+let bundle = primary.prepare_receive_secrets(&amp;fed_id, 8)?; // 1..=32 refillable pool
+let mut receiver = PreparedReceiveStore::open_or_create(
+    "./prepared-store", Network::Testnet, Some("non-biometric-passphrase".into()),
+)?;
+receiver.store_bundle(bundle)?;
+
+// While main wallet is locked: swap plain bearer scashA... immediately (no seed required)
+let receipt = receiver.receive(&amp;incoming_scasha_token).await?;
+
+// On next unlock: cryptographically verify &amp; import pending receipts, acknowledge, and refill
+let pending = receiver.pending_receipts();
+let _imported = primary.import_prepared_receives(&amp;pending)?; // or import_prepared_receive(&amp;receipt)
+let ack_ids: Vec&lt;String&gt; = pending.iter().map(|r| r.id.clone()).collect();
+receiver.acknowledge_imported(&amp;ack_ids)?;
+receiver.store_bundle(primary.prepare_receive_secrets(&amp;fed_id, 8)?)?;</code></pre>
+
+<h3>Path B: Kotlin &amp; Android SDK (<code>scruple-cash-core</code> / <code>scruple-cash-android</code>)</h3>
+
+<p>The Kotlin SDK in <code>sdk/kotlin/</code> of <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a> wraps the pure-Rust engine via UniFFI with coroutines, live <code>StateFlow&lt;WalletSnapshot&gt;</code>, exact <code>Grains</code> units, sealed <code>ScrupleError</code> types, and Android Keystore AES-256-GCM encryption (<code>ScrupleAndroidWallet</code>):</p>
+
+<pre><code class="language-kotlin">import money.scruple.ecash.*
+import money.scruple.ecash.android.ScrupleAndroidWallet
+
+// 1. SIP-0003: provision from a primary wallet (or offline via ScrupleSubSeed.deriveFromMnemonic)
+val slot = primaryWallet.provisionNextSubSeed(label = "tablet") // or deriveSubSeedToken(1L)
+val info = ScrupleSubSeed.inspect(slot.token) // validates checksum/version without exposing raw seed
+val subWallet = ScrupleAndroidWallet.fromSubSeed(context, ScrupleNetwork.TESTNET, slot.token, "tablet")
+// Recovery: ScrupleWallet.restoreFromSubSeed(...) / ScrupleAndroidWallet.restoreSubSeedFromMnemonic(...)
+
+// 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (biometric-locked Android apps):
+//    openPreparedReceiver uses an isolated directory and separate non-biometric Keystore key.
+val receiver: ScruplePreparedReceiver = ScrupleAndroidWallet.openPreparedReceiver(
+    context, ScrupleNetwork.TESTNET,
+)
+receiver.storeBundle(primaryWallet.prepareReceiveSecrets(targetCount = 8))
+
+// While main wallet is locked: swap plain bearer scashA... without prompting biometrics.
+// Throws ScrupleError.UnlockRequired (LOCKED_TOKEN, TREE_ROTATED, POOL_EXHAUSTED) when unlock is needed.
+val receipt = receiver.receive(incomingToken)
+
+// On unlock: verify secret derivation, ML-DSA-65 quorum &amp; Merkle inclusion, import, and refill:
+primaryWallet.importFromPreparedReceiver(receiver)
+receiver.storeBundle(primaryWallet.prepareReceiveSecrets(targetCount = 8))</code></pre>
+
+<h3>Path C: TypeScript &amp; WASM SDK (<code>@scruple/sdk</code>)</h3>
+
+<p>For web apps, browser extensions, and Node.js services, <a href="https://github.com/scruple-money/scruple-ts-sdk" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-ts-sdk</code></a> (<code>@scruple/sdk</code>) compiles Scruple's Rust cryptography (SQIsign, BLAKE3, Winterfell FRI STARKs, ML-DSA-65) to WebAssembly and exposes unified L1 + SIP-0002 wallets, SIP-0003 sub-seeds, and prepared receive secrets:</p>
+
+<pre><code class="language-ts">import {
+  EcashWallet,
+  OnChainWallet,
+  PreparedReceiveVault,
+  ScrupleWallet,
+  decodeSubSeedToken,
+  deriveSubSeed,
+  encodeSubSeedToken,
+  receiveWithPrepared,
+  validateSubSeedToken,
+} from '@scruple/sdk';
+
+// 1. SIP-0003: derive, validate, and open isolated L1 / eCash / unified sub-seed wallets
+const subSeedHex = await deriveSubSeed(masterSeedHex, 1); // rejects index 0
+const token = await encodeSubSeedToken(1, subSeedHex);    // 105-char xslsubA...
+const ok = await validateSubSeedToken(token);
+const decoded = await decodeSubSeedToken(token);
+// Or directly from an existing primary wallet: const token = await primary.deriveSubSeedToken(1);
+const subWallet = await ScrupleWallet.fromSubSeed(token, { network: 'testnet', provider, storage });
+// Also available individually: OnChainWallet.fromSubSeed(...) and EcashWallet.fromSubSeed(...)
+
+// 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (MAX_PREPARED_RECEIVE_SECRETS = 32):
+const bundle = await primary.prepareReceiveSecrets(federationId, 8);
+const vault = new PreparedReceiveVault(bundle, { storage: lockedStorage });
+// While locked (or standalone via receiveWithPrepared(incomingToken, bundle)):
+const receipt = await vault.receive(incomingToken);
+// On next unlock: cryptographically verify &amp; import, then refill the vault
+await primary.importPreparedReceive(receipt);
+await vault.updateBundle(await primary.prepareReceiveSecrets(federationId, 8));</code></pre>
+
+<h3>Path D: Direct HTTP/JSON API (<code>scruple-mint-api</code>)</h3>
 
 <p>All endpoints accept and return JSON with a default body cap of <code>256 KiB</code> (<code>262,144</code> bytes). Per-IP rate-limit classes default to <code>Quote</code> (burst 20, 5/s), <code>SwapOrMelt</code> (burst 15, 5/s), and <code>RestoreOrCheck</code> (burst 30, 10/s).</p>
 
@@ -373,9 +533,11 @@ hint_nonce_i  = BLAKE3("scruple-ecash-hint-v1"        || 0x03 || secret || u64_l
   <li><strong>Padded, shuffled, split queries:</strong> Pad <code>/v1/checkstate</code> batches with random 32-byte decoys to min <code>32</code> and multiples of <code>32</code>; pad <code>/v1/restore</code> batches with random 16-byte decoys to multiples of <code>64</code>; shuffle and distribute batches across all <code>N</code> guardians.</li>
   <li><strong>Per-federation caps, failover &amp; migration:</strong> Enforce configurable soft balance caps, store all <code>N</code> guardian URLs for failover, and monitor <code>status == "MIGRATING"</code> and <code>retired_trees[].sunset_unix</code> to migrate notes automatically.</li>
   <li><strong>Client-side L1 validation:</strong> Verify Bech32m checksums, network HRPs (<code>dxsl</code>/<code>txsl</code>/<code>xsl</code>), and <code>amount_grains &ge; 5,000</code> before requesting melt quotes or generating STARK proofs.</li>
+  <li><strong>Multi-device &amp; agent isolation (SIP-0003):</strong> Never run two live eCash wallets concurrently from one raw 24-word mnemonic. Provision a one-way <code>xslsubA...</code> sub-seed (<code>subseed_index &gt;= 1</code>) exclusively from the primary wallet, refuse nested sub-seed derivation on sub-wallets, never persist master mnemonics on secondary/agent runtimes, and ask restore-vs-extra-device on 24-word mnemonic import.</li>
+  <li><strong>Prepared receive secrets boundary (SIP-0002 &sect;3.6 / &sect;8.6):</strong> When supporting seedless bearer receive while locked, keep <code>PreparedReceiveStore</code> / <code>ScruplePreparedReceiver</code> / <code>PreparedReceiveVault</code> in a separate directory or storage namespace, cap unused reservations at <code>&lt;= 32</code> (<code>MAX_PREPARED_RECEIVE_SECRETS</code>), enforce plain-bearer-only, pinned-federation (no untrusted auto-join), single-use pre-swap WAL, and verified-import invariants, and clearly disclose that a prepared <code>secret_i</code> remains the received note's bearer spend secret even after verified import until spent or rotated.</li>
 </ul>
 
-<p>For full Rust SDK examples and canonical byte-level serialization details, see <code>docs/WALLET_INTEGRATION.md</code> in <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a>.</p>
+<p>For full Rust, Kotlin, and TypeScript SDK details, see <code>docs/WALLET_INTEGRATION.md</code> and <code>sdk/kotlin/README.md</code> in <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a> and <a href="https://github.com/scruple-money/scruple-ts-sdk" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-ts-sdk</code></a>.</p>
 
 <h2>Under the hood (cryptographic summary)</h2>
 
