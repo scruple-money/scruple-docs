@@ -46,7 +46,7 @@
 })();
 </script>
 <link rel="stylesheet" href="assets/style.css?v=889c797c54">
-<script src="assets/search-index.js?v=ddde7807c5" defer></script>
+<script src="assets/search-index.js?v=80e120e187" defer></script>
 <script src="assets/app.js?v=8ab1acc33f" defer></script>
 </head>
 <body>
@@ -168,7 +168,7 @@ scruple-gui [OPTIONS]</code></pre>
 
 <h3 id="wallet-list">wallet list</h3>
 
-<p>List derived receive/change addresses, wallet type, encryption status, key count, pending outgoing UTXOs, and recent local transactions.</p><div class="table-wrap"><table>
+<p>List derived receive/change addresses, wallet type (<code>HD</code>, <code>HD-subseed(index=N)</code>, or <code>legacy</code>), encryption status, key count, pending outgoing UTXOs, and recent local transactions.</p><div class="table-wrap"><table>
 <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><code>--network &lt;NETWORK&gt;</code></td><td>none</td><td>Also print checksummed Bech32m addresses for the network.</td></tr>
@@ -185,6 +185,30 @@ scruple-gui [OPTIONS]</code></pre>
 <tr><td><code>--wallet &lt;PATH&gt;</code></td><td><code>./wallet.json</code></td><td>Wallet file.</td></tr>
 <tr><td><code>--index &lt;N&gt;</code></td><td>0</td><td>HD address index, or 0-based position for legacy wallets.</td></tr>
 <tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Wallet passphrase. Discouraged.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="wallet-derive-subseed">wallet derive-subseed</h3>
+
+<p>Derive a SIP-0003 one-way <code>xslsubA...</code> sub-seed envelope from a primary mnemonic-backed wallet (alias: <code>derive-sub-seed</code>). Writes only the 105-character token to stdout for piping and a security notice to stderr. Refuses <code>--index 0</code> and refuses sub-seed or legacy wallets.</p><div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--wallet &lt;PATH&gt;</code></td><td><code>./wallet.json</code></td><td>Primary mnemonic-backed wallet file.</td></tr>
+<tr><td><code>--index &lt;N&gt;</code></td><td>required</td><td>Child sub-seed slot index (must be <code>&gt;= 1</code>; <code>0</code> is rejected).</td></tr>
+<tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Wallet passphrase. Discouraged; prefer <code>SCRUPLE_PASSPHRASE</code> or the prompt.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="wallet-import-subseed">wallet import-subseed</h3>
+
+<p>Create or recover an isolated SIP-0003 sub-seed wallet from a checksummed 105-character <code>xslsubA...</code> envelope (aliases: <code>from-subseed</code>, <code>from-sub-seed</code>). Reads from stdin/echo-disabled prompt by default and refuses to overwrite an existing wallet file. Imported sub-seed wallets work natively with both L1 commands and <code>scruple ecash</code> (no 24-word mnemonic required).</p><div class="table-wrap"><table>
+<thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>--subseed &lt;TOKEN&gt;</code></td><td>stdin / prompt</td><td>SIP-0003 <code>xslsubA...</code> envelope. Omit or pass <code>-</code> to read from stdin/prompt; passing inline emits a warning.</td></tr>
+<tr><td><code>--wallet &lt;PATH&gt;</code></td><td><code>./wallet.json</code></td><td>Destination wallet file. Must not exist.</td></tr>
+<tr><td><code>--encrypt</code></td><td>off</td><td>Prompt for a passphrase and encrypt the sub-seed wallet at rest.</td></tr>
+<tr><td><code>--passphrase &lt;STR&gt;</code></td><td>none</td><td>Encryption passphrase. Discouraged.</td></tr>
+<tr><td><code>--gap-limit &lt;N&gt;</code></td><td>1</td><td>Initial HD receive addresses to pre-derive (run <code>wallet rescan</code> to discover deeper history).</td></tr>
 </tbody>
 </table></div>
 
@@ -404,7 +428,7 @@ scruple-gui [OPTIONS]</code></pre>
           <p>Scruple is experimental alpha software. Verify commands against <code>--help</code> and the <a href="https://scruple.money/spec/" target="_blank" rel="noopener noreferrer">protocol specification</a> before relying on them.</p>
         </div>
       </article>
-      <aside class="toc" aria-label="On this page"><div class="toc-head"><p class="toc-title">On this page</p><span class="toc-pct" id="toc-pct">0%</span></div><div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div><ul class="toc-list"><li class="depth-2"><a href="#global-shape">Global shape</a></li><li class="depth-2"><a href="#environment-variables">Environment variables</a></li><li class="depth-2"><a href="#scruple-wallet">scruple wallet</a></li><li class="depth-3"><a href="#wallet-new">wallet new</a></li><li class="depth-3"><a href="#wallet-recover">wallet recover</a></li><li class="depth-3"><a href="#wallet-rescan">wallet rescan</a></li><li class="depth-3"><a href="#wallet-clear-pending">wallet clear-pending</a></li><li class="depth-3"><a href="#wallet-list">wallet list</a></li><li class="depth-3"><a href="#wallet-pubkey">wallet pubkey</a></li><li class="depth-2"><a href="#scruple-multisig">scruple multisig</a></li><li class="depth-3"><a href="#multisig-address">multisig address</a></li><li class="depth-3"><a href="#multisig-propose">multisig propose</a></li><li class="depth-3"><a href="#multisig-sign">multisig sign</a></li><li class="depth-3"><a href="#multisig-finalize">multisig finalize</a></li><li class="depth-2"><a href="#scruple-node">scruple node</a></li><li class="depth-2"><a href="#scruple-genesis">scruple genesis</a></li><li class="depth-2"><a href="#scruple-info">scruple info</a></li><li class="depth-2"><a href="#scruple-mine">scruple mine</a></li><li class="depth-2"><a href="#scruple-balance">scruple balance</a></li><li class="depth-2"><a href="#scruple-send">scruple send</a></li><li class="depth-2"><a href="#scruple-bump-fee">scruple bump-fee</a></li><li class="depth-2"><a href="#scruple-gui">scruple-gui</a></li><li class="depth-2"><a href="#exit-behaviour">Exit behaviour</a></li></ul><div class="toc-foot"><span>Scruple · XSL · ℈</span><span>v0.1.0-alpha.1</span></div></aside>
+      <aside class="toc" aria-label="On this page"><div class="toc-head"><p class="toc-title">On this page</p><span class="toc-pct" id="toc-pct">0%</span></div><div class="toc-meter" aria-hidden="true"><span id="toc-progress"></span></div><ul class="toc-list"><li class="depth-2"><a href="#global-shape">Global shape</a></li><li class="depth-2"><a href="#environment-variables">Environment variables</a></li><li class="depth-2"><a href="#scruple-wallet">scruple wallet</a></li><li class="depth-3"><a href="#wallet-new">wallet new</a></li><li class="depth-3"><a href="#wallet-recover">wallet recover</a></li><li class="depth-3"><a href="#wallet-rescan">wallet rescan</a></li><li class="depth-3"><a href="#wallet-clear-pending">wallet clear-pending</a></li><li class="depth-3"><a href="#wallet-list">wallet list</a></li><li class="depth-3"><a href="#wallet-pubkey">wallet pubkey</a></li><li class="depth-3"><a href="#wallet-derive-subseed">wallet derive-subseed</a></li><li class="depth-3"><a href="#wallet-import-subseed">wallet import-subseed</a></li><li class="depth-2"><a href="#scruple-multisig">scruple multisig</a></li><li class="depth-3"><a href="#multisig-address">multisig address</a></li><li class="depth-3"><a href="#multisig-propose">multisig propose</a></li><li class="depth-3"><a href="#multisig-sign">multisig sign</a></li><li class="depth-3"><a href="#multisig-finalize">multisig finalize</a></li><li class="depth-2"><a href="#scruple-node">scruple node</a></li><li class="depth-2"><a href="#scruple-genesis">scruple genesis</a></li><li class="depth-2"><a href="#scruple-info">scruple info</a></li><li class="depth-2"><a href="#scruple-mine">scruple mine</a></li><li class="depth-2"><a href="#scruple-balance">scruple balance</a></li><li class="depth-2"><a href="#scruple-send">scruple send</a></li><li class="depth-2"><a href="#scruple-bump-fee">scruple bump-fee</a></li><li class="depth-2"><a href="#scruple-gui">scruple-gui</a></li><li class="depth-2"><a href="#exit-behaviour">Exit behaviour</a></li></ul><div class="toc-foot"><span>Scruple · XSL · ℈</span><span>v0.1.0-alpha.1</span></div></aside>
     </div>
   </main>
 </div>

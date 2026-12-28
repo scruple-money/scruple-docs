@@ -1,5 +1,5 @@
 TITLE = "Wallet"
-DESCRIPTION = "Create, recover, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan."
+DESCRIPTION = "Create, recover, isolate with SIP-0003 sub-seeds, and spend from a Scruple HD SQIsign wallet: BIP-39 mnemonics, BYOE entropy, encryption, coin control, fee bumps, and rescan."
 LEAD = "Create a deterministic post-quantum HD wallet, protect it at rest, and spend safely with explicit coin control."
 
 CONTENT = r"""
@@ -103,6 +103,46 @@ CONTENT = r"""
   <p>Rescan queries the node's <code>utxos</code> and <code>seen_addresses</code> methods in chunks of up to 1,000 address hashes. It expands past the gap limit when it finds used addresses, including spent addresses that no longer have UTXOs, so recovery does not stop early across long gaps.</p>
 </div>
 
+<h2>Sub-seed wallets (SIP-0003)</h2>
+
+<p>Never run two live wallets concurrently from the same raw 24-word BIP-39 mnemonic: walking overlapping HD index and eCash counter spaces causes index reuse, eCash nullifier collisions, and recovery-hint overwrites, while granting every runtime full spend authority over your primary wallet. <a href="https://github.com/scruple-money/sips/blob/master/sip-0003.md" target="_blank" rel="noopener noreferrer"><strong>SIP-0003</strong></a> (<code>scruple-subseed-v1</code>) solves this with deterministic, one-way child sub-seeds that isolate L1 and eCash keys per device, headless AI agent, or merchant server while keeping everything recoverable from your single master 24-word phrase.</p>
+
+<pre><code class="language-text">sub_seed_64 = BLAKE3_XOF("scruple-subseed-v1" || master_seed_64 || u32_le(subseed_index))[0..64]
+// Standard BLAKE3 hash mode (Hasher::new() + finalize_xof), NOT derive_key / new_keyed.
+// subseed_index MUST be &gt;= 1 (index 0 is hard-rejected; primary wallets stay on raw master_seed_64).</code></pre>
+
+<p>Child sub-seeds are exported in the checksummed 105-character <code>xslsubA...</code> portable envelope (<code>version = 0x01</code>, <code>subseed_index</code>, non-zero <code>sub_seed_64</code>, and a 4-byte <code>scruple-subseed-token-v1</code> BLAKE3 checksum, with zero parent-seed fingerprint so sibling hosts cannot be cryptographically correlated). Only the primary mnemonic-backed wallet allocates slots (<code>1, 2, 3, ...</code>); sub-seed wallets never store the 24-word master phrase and refuse nested sub-seed derivation.</p>
+
+<h3>Derive and import a sub-seed wallet</h3>
+
+<p>Pipe <code>wallet derive-subseed</code> directly into <code>wallet import-subseed</code> over stdin so the 105-character <code>xslsubA...</code> secret never appears in shell history or process listings:</p>
+
+<pre><code class="language-bash"># 1. On the primary mnemonic-backed wallet: derive slot 1 (writes only xslsubA... to stdout)
+#    and pipe over stdin into import-subseed (supply SCRUPLE_PASSPHRASE for non-interactive encryption,
+#    or run `wallet import-subseed --encrypt` interactively to enter both token and passphrase without echo)
+./target/release/scruple wallet derive-subseed \
+  --wallet ./primary.json \
+  --index 1 \
+  | SCRUPLE_PASSPHRASE="agent-wallet-passphrase" \
+    ./target/release/scruple wallet import-subseed \
+      --wallet ./agent-slot-1.json
+
+# 2. Verify wallet type (reports type=HD-subseed(index=1))
+./target/release/scruple wallet list --network mainnet --wallet ./agent-slot-1.json
+
+# 3. If restoring an existing sub-seed slot on a new machine, rescan against a synced node
+./target/release/scruple wallet rescan \
+  --data-dir ./mainnet-data \
+  --rpc 127.0.0.1:18332 \
+  --wallet ./agent-slot-1.json</code></pre>
+
+<p>In Rust integrations using the <code>scruple</code> crate, call primary-only <code>Wallet::derive_sub_seed_token(&amp;self, index)</code> to provision an <code>xslsubA...</code> envelope, <code>Wallet::from_sub_seed(token, gap_limit)</code> to construct an isolated sub-wallet, and <code>Wallet::sub_seed_token()</code> / <code>is_sub_seed()</code> / <code>subseed_index()</code> to inspect wallet isolation state. Both the <code>scruple ecash</code> CLI and the desktop GUI (<code>scruple-gui</code> / <code>EcashSession</code>) natively support SIP-0003 sub-seed wallets, opening the eCash sidecar directly via <code>CashWallet::from_sub_seed</code> with <code>sub_seed_64</code> (no 24-word mnemonic required; exposing <code>EcashSession::is_sub_seed()</code> and <code>subseed_index()</code>).</p>
+
+<div class="callout warn">
+  <span class="callout-title">Restore vs. extra device (SIP-0003 &sect;3.5)</span>
+  <p>A wallet app cannot reliably detect whether a 24-word mnemonic is already live on another device. Only import your raw 24-word phrase when <strong>restoring a lost, wiped, or retired primary device</strong>&mdash;and after restoring a primary wallet, explicitly confirm the starting <code>subseed_index</code> (e.g., <code>scruple-cash confirm-subseed-index --next-index &lt;N&gt;</code>) before allocating new sequential sub-seed slots so live sub-wallets on other devices never collide. To set up an <strong>extra device, companion app, or server daemon</strong> alongside your primary wallet, always provision a fresh sequential <code>xslsubA...</code> sub-seed from the primary wallet instead of reusing the 24 words or picking a slot index yourself.</p>
+</div>
+
 <h2>Wallet lock</h2>
 
 <p>Mutating or signing commands acquire an exclusive OS-level lock on <code>&lt;wallet&gt;.lock</code> (mode <code>0600</code>). The OS releases the lock automatically on exit or crash. This prevents concurrent CLI and GUI processes from clobbering the wallet or reusing HD indices.</p>
@@ -110,10 +150,10 @@ CONTENT = r"""
 <table>
 <thead><tr><th>Command</th><th>Holds the lock?</th></tr></thead>
 <tbody>
-<tr><td><code>wallet new</code>, <code>wallet recover</code>, <code>wallet rescan</code>, <code>wallet clear-pending</code></td><td>Yes</td></tr>
+<tr><td><code>wallet new</code>, <code>wallet recover</code>, <code>wallet import-subseed</code>, <code>wallet rescan</code>, <code>wallet clear-pending</code></td><td>Yes</td></tr>
 <tr><td><code>send</code>, <code>bump-fee</code>, <code>mine --wallet</code></td><td>Yes, with a brief re-acquire while mining rotates payout addresses</td></tr>
 <tr><td><code>multisig sign</code></td><td>Yes</td></tr>
-<tr><td><code>wallet list</code>, <code>wallet pubkey</code>, <code>balance</code></td><td>No exclusive lock for the read-only path</td></tr>
+<tr><td><code>wallet list</code>, <code>wallet pubkey</code>, <code>wallet derive-subseed</code>, <code>balance</code></td><td>No exclusive lock for the read-only path</td></tr>
 <tr><td><code>scruple-gui</code></td><td>Holds the lock for the open wallet while the GUI runs</td></tr>
 </tbody>
 </table>

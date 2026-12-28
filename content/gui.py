@@ -59,6 +59,7 @@ CONTENT = r"""
 <ul>
   <li><strong>Create:</strong> generates a 24-word phrase and shows it once for backup.</li>
   <li><strong>Recover:</strong> accepts a 24-word phrase and derives an initial gap of addresses.</li>
+  <li><strong>SIP-0003 sub-seed wallets:</strong> opens isolated <code>xslsubA...</code> sub-seed wallets natively for both Saving (L1) and Spending (<code>EcashSession</code> opens its eCash sidecar via <code>CashWallet::from_sub_seed</code> with <code>sub_seed_64</code>, requiring no 24-word mnemonic; Backup Seed shows the slot index and a zeroized <code>xslsubA...</code> envelope instead of 24 words).</li>
   <li><strong>BYOE:</strong> dice rolls, coin flips, exact hex, or text, optionally mixed with OS RNG.</li>
   <li><strong>Encrypt:</strong> Argon2id + ChaCha20-Poly1305 at rest, with atomic <code>0600</code> writes.</li>
   <li><strong>Lock:</strong> an exclusive sidecar lock prevents concurrent CLI/GUI mutation.</li>
