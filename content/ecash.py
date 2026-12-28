@@ -386,9 +386,12 @@ let mut receiver = PreparedReceiveStore::open_or_create(
 receiver.store_bundle(bundle)?;
 
 // While locked: pre-checks padded quorum /v1/checkstate (spent tokens don't burn a slot)
-// and persists the incoming token in the pre-swap WAL (restart recovery: recover_pending()):
+// and persists the incoming token in the pre-swap WAL. recover_pending() replays across restarts,
+// reconciles 409/410 via padded /v1/restore (recovering committed outputs), and clears dead WALs
+// spent by others while keeping consumed_counters; abandon_pending(key, force) drops verified-dead entries:
 let receipt = receiver.receive(&amp;incoming_scasha_token).await?;
-let _recovered = receiver.recover_pending().await?;
+let summary = receiver.recover_pending().await?; // summary.abandoned_keys lists cleared dead WALs
+// Or inspect / abandon: for key in receiver.pending_receive_keys() { receiver.abandon_pending(&amp;key, false).await?; }
 
 // On unlock (async): re-derives secret_i &amp; expected_request_id, verifies ML-DSA-65 + Merkle,
 // and requires quorum padded /v1/checkstate before mutating matching Unclaimed outbox entries:
@@ -423,8 +426,10 @@ val receiver: ScruplePreparedReceiver = ScrupleAndroidWallet.openPreparedReceive
 receiver.storeBundle(primaryWallet.prepareReceiveSecrets(targetCount = 8))
 
 // While locked: pre-checks quorum /v1/checkstate (spent tokens don't burn a slot), persists token
-// in pre-swap WAL (restart recovery: receiver.recoverPending()), and swaps plain bearer scashA....
-// Throws ScrupleError.UnlockRequired (LOCKED_TOKEN, TREE_ROTATED, POOL_EXHAUSTED) when needed.
+// in pre-swap WAL (restart recovery &amp; dead-WAL cleanup: receiver.recoverPending() -&gt; abandonedKeys;
+// manual cleanup: receiver.pendingReceiveKeys() / receiver.abandonPending(pendingKey, force = false)),
+// and swaps plain bearer scashA.... Throws ScrupleError.UnlockRequired (LOCKED_TOKEN, TREE_ROTATED,
+// POOL_EXHAUSTED) when unlock is required.
 val receipt = receiver.receive(incomingToken)
 
 // On unlock: verifies secret, expected_request_id, ML-DSA-65 + Merkle &amp; quorum /v1/checkstate outbox:
@@ -457,7 +462,8 @@ const subWallet = await ScrupleWallet.fromSubSeed(token, { network: 'testnet', p
 // Also: OnChainWallet.fromSubSeed(...), EcashWallet.fromSubSeed(...), primary.deriveSubSeedToken(1)
 
 // 2. SIP-0002 &sect;3.6 Prepared Receive Secrets (MAX_PREPARED_RECEIVE_SECRETS = 32; in-process mutex per
-//    StorageAdapter+key; pre-swap WAL persists redacted tokenStr for restart recovery):
+//    StorageAdapter+key; pre-swap WAL stores full tokenStr for restart self-recovery and redacts
+//    tokenStr in toString()/logs/summaries):
 const bundle = await primary.prepareReceiveSecrets(federationId, 8);
 const vault = new PreparedReceiveVault(bundle, { storage: lockedStorage });
 const receipt = await vault.receive(incomingToken); // or receiveWithPrepared(incomingToken, bundle)
@@ -466,7 +472,9 @@ const recovered = await vault.recoverPending();     // self-recovers pending WAL
 // await vault.abandonPending(preparedWalKey(federationId, inTreeId, nf0Hex));
 
 // On unlock: re-derives expectedRequestId and never marks existing local notes SPENT from
-// unauthenticated inputNullifiers without quorum padded /v1/checkstate ({ verifyOnline: false } stays offline):
+// unauthenticated inputNullifiers without quorum padded /v1/checkstate; if offline/unreachable
+// (or { verifyOnline: false }), still credits the verified note and leaves matching local notes
+// UNSPENT for later EcashWallet.recoverPending(federationId) / ScrupleWallet.syncAll() reconciliation:
 await primary.importPreparedReceive(receipt);
 await vault.updateBundle(await primary.prepareReceiveSecrets(federationId, 8));</code></pre>
 
@@ -558,7 +566,7 @@ hint_nonce_i  = BLAKE3("scruple-ecash-hint-v1"        || 0x03 || secret || u64_l
   <li><strong>Per-federation caps, failover &amp; migration:</strong> Enforce configurable soft balance caps, store all <code>N</code> guardian URLs for failover, and monitor <code>status == "MIGRATING"</code> and <code>retired_trees[].sunset_unix</code> to migrate notes automatically.</li>
   <li><strong>Client-side L1 validation:</strong> Verify Bech32m checksums, network HRPs (<code>dxsl</code>/<code>txsl</code>/<code>xsl</code>), and <code>amount_grains &ge; 5,000</code> before requesting melt quotes or generating STARK proofs.</li>
   <li><strong>Multi-device &amp; agent isolation (SIP-0003):</strong> Never run two live eCash wallets concurrently from one raw 24-word mnemonic. Provision a one-way <code>xslsubA...</code> sub-seed (<code>subseed_index &gt;= 1</code>) exclusively from the primary wallet, gate sequential allocation on restored/imported primary wallets until confirming the starting slot index (<code>confirm_next_subseed_index</code> / <code>confirmNextSubSeedIndex</code> / <code>confirm-subseed-index</code>), record explicit-index exports while advancing <code>next_subseed_index</code> monotonically, enforce non-reactivable <code>RETIRED</code>/permanent <code>COMPROMISED</code> statuses, refuse nested sub-seed derivation on sub-wallets, never persist master mnemonics on secondary/agent runtimes, and ask restore-vs-extra-device on 24-word mnemonic import.</li>
-  <li><strong>Prepared receive secrets boundary (SIP-0002 &sect;3.6 / &sect;8.6):</strong> When supporting seedless bearer receive while locked, keep <code>PreparedReceiveStore</code> / <code>ScruplePreparedReceiver</code> / <code>PreparedReceiveVault</code> in a separate directory or storage namespace, cap unused reservations at <code>&lt;= 32</code> (<code>MAX_PREPARED_RECEIVE_SECRETS</code>), enforce plain-bearer-only, pinned-federation (no untrusted auto-join), spent-token quorum <code>/v1/checkstate</code> pre-checks before burning a slot, single-use pre-swap WAL with persisted incoming token for restart self-recovery (<code>recover_pending</code> / <code>recoverPending</code>), and verified import (re-deriving <code>secret_i</code> and <code>expected_request_id</code>, and never mutating existing local notes or Sent Token Outbox entries from unauthenticated <code>receipt.input_nullifiers</code> without quorum padded <code>/v1/checkstate</code> confirmation), and clearly disclose that a prepared <code>secret_i</code> remains the received note's bearer spend secret even after verified import until spent or rotated.</li>
+  <li><strong>Prepared receive secrets boundary (SIP-0002 &sect;3.6 / &sect;8.6):</strong> When supporting seedless bearer receive while locked, keep <code>PreparedReceiveStore</code> / <code>ScruplePreparedReceiver</code> / <code>PreparedReceiveVault</code> in a separate directory or storage namespace, cap unused reservations at <code>&lt;= 32</code> (<code>MAX_PREPARED_RECEIVE_SECRETS</code>), enforce plain-bearer-only, pinned-federation (no untrusted auto-join), spent-token quorum <code>/v1/checkstate</code> pre-checks before burning a slot, single-use pre-swap WAL storing the full incoming token for restart self-recovery (redacted in <code>toString()</code>/logs/summaries) with <code>/v1/restore</code>-checked dead-WAL cleanup and safe abandonment retaining consumed counters (<code>recover_pending</code> / <code>abandon_pending</code> / <code>pending_receive_keys</code> in Rust; <code>recoverPending</code> / <code>abandonPending</code> / <code>pendingReceiveKeys</code> in Kotlin; <code>PreparedReceiveVault.recoverPending</code> / <code>abandonPending</code> in TypeScript), and verified import (re-deriving <code>secret_i</code> and <code>expected_request_id</code>, never mutating existing local notes or Sent Token Outbox entries from unauthenticated <code>receipt.input_nullifiers</code> without quorum padded <code>/v1/checkstate</code> confirmation, and still crediting the verified note offline while leaving matching local notes/outbox entries untouched for later reconciliation via <code>EcashWallet.recoverPending</code> / <code>ScrupleWallet.syncAll</code> in TS), and clearly disclose that a prepared <code>secret_i</code> remains the received note's bearer spend secret even after verified import until spent or rotated.</li>
 </ul>
 
 <p>For full Rust, Kotlin, and TypeScript SDK details, see <code>docs/WALLET_INTEGRATION.md</code> and <code>sdk/kotlin/README.md</code> in <a href="https://github.com/scruple-money/scruple-mint" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-mint</code></a> and <a href="https://github.com/scruple-money/scruple-ts-sdk" target="_blank" rel="noopener noreferrer"><code>scruple-money/scruple-ts-sdk</code></a>.</p>
